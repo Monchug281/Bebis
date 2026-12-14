@@ -270,11 +270,8 @@
 
       <!-- SEKME 3: Duygu Durumları ve Widget Notu -->
       <div id="tab-mood" class="dock-panel hidden flex flex-col gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-xl shrink-0" role="group" aria-label="Kim Seçiyor">
-            <button id="moodRoleMeBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-rose-600 shadow-xs transition">Sen</button>
-            <button id="moodRolePartnerBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-indigo-600 transition">Sevgilin</button>
-          </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="moodCurrentWho" class="text-xs font-semibold text-rose-600">Senin modun:</span>
           <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Duygu Durumları">
             <button type="button" data-mood="🥰 Aşık" class="mood-btn px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white hover:bg-rose-50 transition active:scale-95">🥰 Aşık</button>
             <button type="button" data-mood="😊 Mutlu" class="mood-btn px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white hover:bg-rose-50 transition active:scale-95">😊 Mutlu</button>
@@ -326,6 +323,21 @@
         </button>
       </div>
 
+      <!-- Bu Telefondaki Kişi (Kimlik Seçimi) -->
+      <div class="mb-3 p-3 rounded-2xl bg-rose-50/70 border border-rose-200/80">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-semibold text-slate-800">Bu Telefon Kimin?</span>
+          <div class="flex items-center gap-1 bg-white p-0.5 rounded-xl border border-rose-200/80" role="group" aria-label="Telefon Sahibi">
+            <button id="roleP1Btn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500 text-white transition">💗 Kişi 1</button>
+            <button id="roleP2Btn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-indigo-600 transition">💙 Kişi 2</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="myNameInput" class="text-xs font-medium text-slate-600 whitespace-nowrap">Adın:</label>
+          <input id="myNameInput" type="text" maxlength="16" placeholder="Ör. İsim yaz..." class="flex-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-800 bg-white border border-rose-200/80 focus:outline-none focus:ring-2 focus:ring-rose-400" />
+        </div>
+      </div>
+
       <!-- Oda Kodu -->
       <div class="mb-4 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
         <label for="roomInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Ortak Oda Kodu</label>
@@ -368,11 +380,13 @@
     let sharedNote = '';
     let activeTheme = 'dots';
     let memories = [];
-    let activeMoodRole = 'me';
-    let moods = { me: '🥰 Aşık', partner: '🥺 Özledim' };
+    let myRole = 'p1';
+    let partnerNames = { p1: 'Kişi 1', p2: 'Kişi 2' };
+    let moods = { p1: '🥰 Aşık', p2: '🥺 Özledim' };
     let bgPhotoDataUrl = '';
     let bgPhotoImg = null;
     let lastHeartAt = 0;
+    let lastHeartName = '';
 
     const THEME_CONFIG = {
       dots: { cls: 'theme-dots', bg: '#ffffff', dot: '#e2e8f0', type: 'dots', noteBg: '#fff1f2', noteColor: '#be123c' },
@@ -423,8 +437,10 @@
     const opacitySlider = document.getElementById('opacitySlider');
     const opacityValueLabel = document.getElementById('opacityValueLabel');
     const brushPreviewDot = document.getElementById('brushPreviewDot');
-    const moodRoleMeBtn = document.getElementById('moodRoleMeBtn');
-    const moodRolePartnerBtn = document.getElementById('moodRolePartnerBtn');
+    const moodCurrentWho = document.getElementById('moodCurrentWho');
+    const roleP1Btn = document.getElementById('roleP1Btn');
+    const roleP2Btn = document.getElementById('roleP2Btn');
+    const myNameInput = document.getElementById('myNameInput');
     const moodBtns = Array.from(document.querySelectorAll('.mood-btn'));
     const moodBadgeMeA = document.getElementById('moodBadgeMeA');
     const moodBadgePartnerA = document.getElementById('moodBadgePartnerA');
@@ -498,10 +514,11 @@
     });
 
     // Kalp / Seni Düşündüm Animasyonu + Titreşim
-    function triggerHeartAnimation(timestampMs) {
+    function triggerHeartAnimation(timestampMs, senderName) {
       const timeStr = new Date(timestampMs || Date.now()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      const who = senderName ? senderName + ' seni düşündü!' : 'Seni düşündü!';
       [heartBadgeA, heartBadgeB].forEach((b) => {
-        b.textContent = '💓 Seni düşündü! • ' + timeStr;
+        b.textContent = '💓 ' + who + ' • ' + timeStr;
         b.classList.remove('hidden');
       });
 
@@ -525,8 +542,9 @@
 
     function sendHeartbeat() {
       lastHeartAt = Date.now();
-      triggerHeartAnimation(lastHeartAt);
-      showToast('💓 "Seni düşündüm" kalbi gönderildi!');
+      lastHeartName = partnerNames[myRole] || (myRole === 'p1' ? 'Kişi 1' : 'Kişi 2');
+      triggerHeartAnimation(lastHeartAt, lastHeartName);
+      showToast('💓 "' + lastHeartName + '" kalbi gönderildi!');
       pushCloudState();
     }
 
@@ -592,6 +610,8 @@
         localStorage.setItem('couple_widget_strokes_' + syncState.roomCode, JSON.stringify(strokes));
         localStorage.setItem('couple_widget_note_' + syncState.roomCode, sharedNote);
         localStorage.setItem('couple_widget_theme_' + syncState.roomCode, activeTheme);
+        localStorage.setItem('couple_widget_role', myRole);
+        localStorage.setItem('couple_widget_names_' + syncState.roomCode, JSON.stringify(partnerNames));
         localStorage.setItem('couple_widget_moods_' + syncState.roomCode, JSON.stringify(moods));
         localStorage.setItem('couple_widget_photo_' + syncState.roomCode, bgPhotoDataUrl);
       } catch (e) {}
@@ -602,8 +622,15 @@
         const saved = localStorage.getItem('couple_widget_strokes_' + syncState.roomCode);
         const savedNote = localStorage.getItem('couple_widget_note_' + syncState.roomCode);
         const savedTheme = localStorage.getItem('couple_widget_theme_' + syncState.roomCode);
+        const savedRole = localStorage.getItem('couple_widget_role');
+        const savedNames = localStorage.getItem('couple_widget_names_' + syncState.roomCode);
         const savedMoods = localStorage.getItem('couple_widget_moods_' + syncState.roomCode);
         const savedPhoto = localStorage.getItem('couple_widget_photo_' + syncState.roomCode);
+        if (savedRole === 'p1' || savedRole === 'p2') myRole = savedRole;
+        if (savedNames) {
+          const pn = JSON.parse(savedNames);
+          if (pn && typeof pn.p1 === 'string' && typeof pn.p2 === 'string') partnerNames = pn;
+        }
         strokes.length = 0;
         if (saved) {
           const parsed = JSON.parse(saved);
@@ -613,7 +640,7 @@
         activeTheme = THEME_CONFIG[savedTheme] ? savedTheme : 'dots';
         if (savedMoods) {
           const pm = JSON.parse(savedMoods);
-          if (pm && typeof pm.me === 'string' && typeof pm.partner === 'string') moods = pm;
+          if (pm && typeof pm.p1 === 'string' && typeof pm.p2 === 'string') moods = pm;
         }
         setBackgroundPhoto(savedPhoto || '');
       } catch (e) {}
@@ -651,23 +678,26 @@
       syncState.lastUpdatedAt = now;
       let previewBase64 = '';
       try {
-        const dataUrl = renderSnapshotDataUrl(450, true);
+        const dataUrl = renderSnapshotDataUrl(560, true);
         previewBase64 = dataUrl.split(',')[1] || '';
       } catch (e) {}
+      const payload = {
+        updatedAt: now,
+        ['name_' + myRole]: partnerNames[myRole],
+        ['mood_' + myRole]: moods[myRole],
+        ['previewBy_' + myRole]: previewBase64,
+        ['noteBy_' + myRole]: sharedNote,
+        ['updatedBy_' + myRole]: now
+      };
+      if (lastHeartAt > 0) {
+        payload.lastHeartAt = lastHeartAt;
+        payload.lastHeartName = lastHeartName;
+      }
       try {
         await fetch(getCloudEndpoint(), {
-          method: 'PUT',
+          method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            updatedAt: now,
-            strokes,
-            note: sharedNote,
-            theme: activeTheme,
-            moods,
-            bgPhoto: bgPhotoDataUrl,
-            lastHeartAt,
-            previewBase64
-          })
+          body: JSON.stringify(payload)
         });
         if (window.AndroidBridge && window.AndroidBridge.onDrawingUpdated) {
           window.AndroidBridge.onDrawingUpdated();
@@ -686,25 +716,21 @@
         const data = await res.json();
         if (data && typeof data.updatedAt === 'number' && data.updatedAt > syncState.lastUpdatedAt) {
           syncState.lastUpdatedAt = data.updatedAt;
-          strokes.length = 0;
-          if (Array.isArray(data.strokes)) strokes.push(...data.strokes);
-          if (typeof data.note === 'string') sharedNote = data.note;
-          if (data.theme && THEME_CONFIG[data.theme]) applyTheme(data.theme);
-          if (data.moods && typeof data.moods.me === 'string' && typeof data.moods.partner === 'string') {
-            moods = { me: data.moods.me, partner: data.moods.partner };
+          const otherRole = myRole === 'p1' ? 'p2' : 'p1';
+          if (typeof data['name_' + otherRole] === 'string' && data['name_' + otherRole].trim()) {
+            partnerNames[otherRole] = data['name_' + otherRole].trim();
           }
-          if (typeof data.bgPhoto === 'string' && data.bgPhoto !== bgPhotoDataUrl) {
-            setBackgroundPhoto(data.bgPhoto);
+          if (typeof data['mood_' + otherRole] === 'string' && data['mood_' + otherRole].trim()) {
+            moods[otherRole] = data['mood_' + otherRole].trim();
           }
           if (typeof data.lastHeartAt === 'number' && data.lastHeartAt > lastHeartAt) {
             lastHeartAt = data.lastHeartAt;
-            triggerHeartAnimation(lastHeartAt);
+            lastHeartName = typeof data.lastHeartName === 'string' ? data.lastHeartName : '';
+            triggerHeartAnimation(lastHeartAt, lastHeartName);
           }
           renderMoods();
-          renderNote();
-          redrawAll();
-          statusA.textContent = 'Buluttan güncellendi';
-          statusB.textContent = 'Buluttan güncellendi';
+          statusA.textContent = 'Sevgilinin widgetına gönderildi';
+          statusB.textContent = 'Güncellendi';
         }
       } catch (err) {
         statusA.textContent = 'Yeniden bağlanıyor...';
@@ -821,23 +847,32 @@
     }
 
     function renderMoods() {
-      moodBadgeMeA.textContent = 'Sen: ' + moods.me;
-      moodBadgePartnerA.textContent = 'Sevgilin: ' + moods.partner;
-      moodBadgePartnerB.textContent = 'Sen: ' + moods.partner;
-      moodBadgeMeB.textContent = 'Sevgilin: ' + moods.me;
+      const n1 = partnerNames.p1 || 'Kişi 1';
+      const n2 = partnerNames.p2 || 'Kişi 2';
+      const myName = partnerNames[myRole] || (myRole === 'p1' ? 'Kişi 1' : 'Kişi 2');
 
-      const activeMoodVal = moods[activeMoodRole];
-      moodRoleMeBtn.className = activeMoodRole === 'me'
-        ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-rose-600 shadow-xs transition'
+      moodBadgeMeA.textContent = n1 + ': ' + moods.p1;
+      moodBadgePartnerA.textContent = n2 + ': ' + moods.p2;
+      moodBadgePartnerB.textContent = n2 + ': ' + moods.p2;
+      moodBadgeMeB.textContent = n1 + ': ' + moods.p1;
+
+      moodCurrentWho.textContent = myName + ' (Sen) modun:';
+      if (document.activeElement !== myNameInput) {
+        myNameInput.value = myName;
+      }
+
+      roleP1Btn.className = myRole === 'p1'
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500 text-white transition'
         : 'px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-rose-600 transition';
-      moodRolePartnerBtn.className = activeMoodRole === 'partner'
-        ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-indigo-600 shadow-xs transition'
+      roleP2Btn.className = myRole === 'p2'
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-500 text-white transition'
         : 'px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-indigo-600 transition';
 
+      const activeMoodVal = moods[myRole];
       moodBtns.forEach((btn) => {
         const isSelected = btn.dataset.mood === activeMoodVal;
         if (isSelected) {
-          btn.className = activeMoodRole === 'me'
+          btn.className = myRole === 'p1'
             ? 'mood-btn px-2.5 py-1 rounded-full text-xs font-semibold border-2 border-rose-500 bg-rose-50 text-rose-700 transition active:scale-95'
             : 'mood-btn px-2.5 py-1 rounded-full text-xs font-semibold border-2 border-indigo-500 bg-indigo-50 text-indigo-700 transition active:scale-95';
         } else {
@@ -968,60 +1003,103 @@
       } catch (e) {}
     }
 
-    function renderSnapshotDataUrl(size, includeFooter) {
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function renderSnapshotDataUrl(size, includeOverlays) {
       const cfg = THEME_CONFIG[activeTheme] || THEME_CONFIG.dots;
       const exportCanvas = document.createElement('canvas');
-      const footerH = includeFooter && sharedNote.trim() ? Math.round(size * 0.1) : 0;
       exportCanvas.width = size;
-      exportCanvas.height = size + footerH;
+      exportCanvas.height = size;
       const ectx = exportCanvas.getContext('2d');
 
+      // 1. Zemin rengi ve deseni (tam kare, beyaz boşluksuz)
       ectx.fillStyle = cfg.bg;
-      ectx.fillRect(0, 0, size, size + footerH);
+      ectx.fillRect(0, 0, size, size);
 
       if (!bgPhotoImg) {
         if (cfg.type === 'grid') {
           ectx.strokeStyle = cfg.dot;
-          ectx.lineWidth = 1.5;
-          const step = Math.round(size / 22);
+          ectx.lineWidth = Math.max(1, size / 450);
+          const step = Math.round(size / 18);
           for (let g = step; g < size; g += step) {
             ectx.beginPath(); ectx.moveTo(g, 0); ectx.lineTo(g, size); ectx.stroke();
             ectx.beginPath(); ectx.moveTo(0, g); ectx.lineTo(size, g); ectx.stroke();
           }
         } else {
           ectx.fillStyle = cfg.dot;
-          const step = Math.round(size / 26);
+          const step = Math.round(size / 20);
           for (let gx = step; gx < size; gx += step) {
             for (let gy = step; gy < size; gy += step) {
               ectx.beginPath();
-              ectx.arc(gx, gy, Math.max(1.2, size / 420), 0, Math.PI * 2);
+              ectx.arc(gx, gy, Math.max(1.5, size / 320), 0, Math.PI * 2);
               ectx.fill();
             }
           }
         }
       }
 
+      // 2. Çizim ve fotoğraf katmanı
       ectx.drawImage(canvasA, 0, 0, size, size);
 
-      if (includeFooter) {
-        const pillH = Math.round(size * 0.062);
-        ectx.fillStyle = activeTheme === 'night' ? 'rgba(30,41,59,0.85)' : 'rgba(255,255,255,0.88)';
-        ectx.fillRect(0, 0, size, pillH);
-        ectx.fillStyle = activeTheme === 'night' ? '#f8fafc' : '#334155';
-        ectx.font = '600 ' + Math.round(size * 0.026) + 'px Inter, -apple-system, sans-serif';
-        ectx.textAlign = 'center';
-        ectx.textBaseline = 'middle';
-        ectx.fillText('Sen: ' + moods.me + '   •   Sevgilin: ' + moods.partner, size / 2, pillH / 2);
-      }
+      if (includeOverlays) {
+        const pad = Math.round(size * 0.04);
+        const isDark = activeTheme === 'night' || Boolean(bgPhotoImg);
 
-      if (footerH > 0) {
-        ectx.fillStyle = cfg.noteBg;
-        ectx.fillRect(0, size, size, footerH);
-        ectx.fillStyle = cfg.noteColor;
-        ectx.font = '600 ' + Math.round(size * 0.034) + 'px Inter, -apple-system, sans-serif';
+        // 3. Üstte şık yüzen Duygu Durumu hapı (sağ üstte yenile ikonu için yer bırak)
+        const moodText = (partnerNames.p1 || 'Kişi 1') + ': ' + moods.p1 + '  •  ' + (partnerNames.p2 || 'Kişi 2') + ': ' + moods.p2;
+        const moodFontSize = Math.round(size * 0.036);
+        ectx.font = '700 ' + moodFontSize + 'px Inter, -apple-system, sans-serif';
+        const maxPillW = size - pad * 2 - Math.round(size * 0.13);
+        const measuredW = Math.min(maxPillW, ectx.measureText(moodText).width + Math.round(size * 0.065));
+        const pillH = Math.round(size * 0.088);
+
+        ectx.save();
+        drawRoundedRect(ectx, pad, pad, measuredW, pillH, pillH / 2);
+        ectx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.78)' : 'rgba(255, 255, 255, 0.92)';
+        ectx.fill();
+        ectx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(244, 63, 94, 0.22)';
+        ectx.lineWidth = Math.max(1.5, size / 350);
+        ectx.stroke();
+
+        ectx.fillStyle = isDark ? '#f8fafc' : '#1e293b';
         ectx.textAlign = 'center';
         ectx.textBaseline = 'middle';
-        ectx.fillText(sharedNote.trim(), size / 2, size + footerH / 2);
+        ectx.fillText(moodText, pad + measuredW / 2, pad + pillH / 2, measuredW - Math.round(size * 0.04));
+        ectx.restore();
+
+        // 4. Altta şık yüzen Sevgi Notu kartı
+        if (sharedNote.trim()) {
+          const noteH = Math.round(size * 0.125);
+          const noteW = size - pad * 2;
+          const noteY = size - noteH - pad;
+
+          ectx.save();
+          drawRoundedRect(ectx, pad, noteY, noteW, noteH, Math.round(size * 0.042));
+          ectx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.82)' : 'rgba(255, 241, 242, 0.95)';
+          ectx.fill();
+          ectx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(244, 63, 94, 0.28)';
+          ectx.lineWidth = Math.max(1.5, size / 350);
+          ectx.stroke();
+
+          ectx.fillStyle = isDark ? '#ffffff' : '#be123c';
+          ectx.font = '700 ' + Math.round(size * 0.044) + 'px Inter, -apple-system, sans-serif';
+          ectx.textAlign = 'center';
+          ectx.textBaseline = 'middle';
+          ectx.fillText(sharedNote.trim(), size / 2, noteY + noteH / 2, noteW - Math.round(size * 0.06));
+          ectx.restore();
+        }
       }
 
       return exportCanvas.toDataURL('image/png');
@@ -1193,22 +1271,40 @@
       pushCloudState();
     });
 
-    moodRoleMeBtn.addEventListener('click', () => {
-      activeMoodRole = 'me';
+    roleP1Btn.addEventListener('click', () => {
+      myRole = 'p1';
+      saveLocalState();
       renderMoods();
+      if (syncState.isCloudConnected && window.AndroidBridge && window.AndroidBridge.saveConfig) {
+        window.AndroidBridge.saveConfig(syncState.firebaseUrl, syncState.roomCode, myRole);
+      }
+      showToast('Bu telefon artık: ' + (partnerNames.p1 || 'Kişi 1'));
     });
 
-    moodRolePartnerBtn.addEventListener('click', () => {
-      activeMoodRole = 'partner';
+    roleP2Btn.addEventListener('click', () => {
+      myRole = 'p2';
+      saveLocalState();
       renderMoods();
+      if (syncState.isCloudConnected && window.AndroidBridge && window.AndroidBridge.saveConfig) {
+        window.AndroidBridge.saveConfig(syncState.firebaseUrl, syncState.roomCode, myRole);
+      }
+      showToast('Bu telefon artık: ' + (partnerNames.p2 || 'Kişi 2'));
+    });
+
+    myNameInput.addEventListener('change', () => {
+      const val = myNameInput.value.trim();
+      partnerNames[myRole] = val || (myRole === 'p1' ? 'Kişi 1' : 'Kişi 2');
+      renderMoods();
+      pushCloudState();
+      showToast('Adın güncellendi: ' + partnerNames[myRole]);
     });
 
     moodBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        moods[activeMoodRole] = btn.dataset.mood;
+        moods[myRole] = btn.dataset.mood;
         renderMoods();
         pushCloudState();
-        showToast((activeMoodRole === 'me' ? 'Senin modun: ' : 'Sevgilinin modu: ') + btn.dataset.mood);
+        showToast((partnerNames[myRole] || 'Sen') + ': ' + btn.dataset.mood);
       });
     });
 
@@ -1292,7 +1388,7 @@
       roomInput.value = syncState.roomCode;
       syncState.lastUpdatedAt = 0;
       if (syncState.isCloudConnected && window.AndroidBridge && window.AndroidBridge.saveConfig) {
-        window.AndroidBridge.saveConfig(syncState.firebaseUrl, syncState.roomCode);
+        window.AndroidBridge.saveConfig(syncState.firebaseUrl, syncState.roomCode, myRole);
       }
       updateSyncBadge();
       if (syncState.isCloudConnected) {
@@ -1389,7 +1485,7 @@
         syncState.isCloudConnected = true;
         syncState.lastUpdatedAt = 0;
         if (window.AndroidBridge && window.AndroidBridge.saveConfig) {
-          window.AndroidBridge.saveConfig(url, syncState.roomCode);
+          window.AndroidBridge.saveConfig(url, syncState.roomCode, myRole);
         }
         saveLocalState();
         updateSyncBadge();
@@ -1450,7 +1546,7 @@
           updateSyncBadge();
           startCloudPolling();
           pullCloudState();
-          window.AndroidBridge.saveConfig(syncState.firebaseUrl, syncState.roomCode);
+          window.AndroidBridge.saveConfig(syncState.firebaseUrl, syncState.roomCode, myRole);
         }
       } else if (autoConnectDb) {
         syncState.isCloudConnected = true;

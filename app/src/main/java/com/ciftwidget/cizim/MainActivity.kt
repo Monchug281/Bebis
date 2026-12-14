@@ -78,11 +78,13 @@ class MainActivity : AppCompatActivity() {
 
     class AndroidBridge(private val context: Context) {
         @JavascriptInterface
-        fun saveConfig(dbUrl: String, roomCode: String) {
+        fun saveConfig(dbUrl: String, roomCode: String, myRole: String) {
+            val cleanRole = if (myRole == "p2") "p2" else "p1"
             val prefs = context.getSharedPreferences(DrawingWidgetProvider.PREFS_NAME, Context.MODE_PRIVATE)
             prefs.edit()
                 .putString(DrawingWidgetProvider.KEY_DB_URL, dbUrl.trim().trimEnd('/'))
                 .putString(DrawingWidgetProvider.KEY_ROOM_CODE, roomCode.trim())
+                .putString(DrawingWidgetProvider.KEY_MY_ROLE, cleanRole)
                 .apply()
             DrawingWidgetProvider.refreshAllWidgets(context)
         }
