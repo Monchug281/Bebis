@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Çift Widget Stüdyo</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    canvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .theme-dots {
+      background-color: #ffffff;
+      background-image: radial-gradient(#e2e8f0 1.25px, transparent 1.25px);
+      background-size: 18px 18px;
+    }
+    .theme-rose {
+      background-color: #fff1f2;
+      background-image: radial-gradient(#fecdd3 1.25px, transparent 1.25px);
+      background-size: 18px 18px;
+    }
+    .theme-night {
+      background-color: #0f172a;
+      background-image: radial-gradient(#334155 1.15px, transparent 1.15px);
+      background-size: 20px 20px;
+    }
+    .theme-grid {
+      background-color: #fffbeb;
+      background-image: linear-gradient(to right, #fde68a66 1px, transparent 1px), linear-gradient(to bottom, #fde68a66 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    @keyframes floatHeart {
+      0% { transform: translate(-50%, 0) scale(0.7); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translate(-50%, -115px) scale(1.35); opacity: 0; }
+    }
+    .floating-heart {
+      position: absolute;
+      bottom: 18%;
+      pointer-events: none;
+      font-size: 26px;
+      animation: floatHeart 1.35s ease-out forwards;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-rose-100/70 via-amber-50/40 to-indigo-100/70 text-slate-800 flex flex-col">
+  <!-- Kompakt Üst Bar -->
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-white/70 shadow-xs">
+    <div class="max-w-5xl mx-auto px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Marka & Canlı Durum -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900">Çift Widget</h1>
+            <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="syncBadgeText">Demo • ASK-2026</span>
+            </span>
+          </div>
+          <p id="activeToolLabel" class="text-[11px] font-medium text-rose-500 leading-tight">Kalem • Gül (5px • %100)</p>
+        </div>
+      </div>
+
+      <!-- Sağ Hızlı Aksiyonlar -->
+      <div class="flex items-center gap-1.5">
+        <div class="hidden sm:flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-xl" role="group" aria-label="Görünüm Modu">
+          <button id="viewDualBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs transition">2 Telefon</button>
+          <button id="viewSingleBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-slate-900 transition">Tek Telefon</button>
+        </div>
+
+        <button id="sendHeartBtn" type="button" title="Sevgiline kalp ve titreşim gönder" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white shadow-xs transition active:scale-95">
+          <span>💓</span>
+          <span class="hidden sm:inline">Düşündüm</span>
+        </button>
+
+        <button id="firebaseModalBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition active:scale-95">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+          </svg>
+          <span>Oda & Bulut</span>
+        </button>
+
+        <button id="downloadBtn" type="button" title="PNG olarak kaydet" class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 transition active:scale-95">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+          </svg>
+        </button>
+
+        <button id="clearBtn" type="button" title="Tuvali temizle" class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-slate-200 transition active:scale-95">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ana Sahne: Widget'lar Üstte, Derli Toplu Sekmeli Araç Paneli Altta -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3.5 py-4 flex flex-col gap-4">
+    <!-- Telefon Widget Kartları -->
+    <div id="phonesGrid" class="w-full grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+      <!-- Telefon 1: Senin Widget'ın -->
+      <section id="phoneCardA" class="bg-slate-900 rounded-[2rem] p-3.5 shadow-xl border-[3px] border-slate-800/90 w-full relative overflow-hidden">
+        <div class="flex items-center justify-between px-2 pb-2.5 text-xs">
+          <span class="font-bold text-white flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+            Senin Telefonun
+          </span>
+          <span id="statusA" class="text-[11px] text-slate-400">Çizime hazır</span>
+        </div>
+
+        <div class="bg-white rounded-[1.4rem] p-2.5 shadow-inner relative">
+          <!-- Duygu Durumu & Kalp Bildirim Satırı -->
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+            <span id="moodBadgeMeA" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/80">Sen: 🥰 Aşık</span>
+            <span id="moodBadgePartnerA" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/80">Sevgilin: 🥺 Özledim</span>
+          </div>
+
+          <!-- Çizim Tuvali -->
+          <div id="canvasWrapA" class="relative w-full aspect-square rounded-2xl border border-slate-200 overflow-hidden theme-dots transition-colors">
+            <canvas id="canvasA" class="w-full h-full block"></canvas>
+            <div id="hintA" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-slate-400 select-none transition-opacity duration-300">
+              <span class="text-2xl mb-1">🎨</span>
+              <span class="text-xs font-medium">Çiz, çıkartma koy veya fotoğraf ekle</span>
+            </div>
+            <div id="heartBadgeA" class="hidden pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-rose-500/90 text-white text-[10px] font-semibold shadow-sm whitespace-nowrap"></div>
+          </div>
+
+          <!-- Alt Widget Notu -->
+          <div id="widgetNoteA" class="mt-2 px-3 py-1.5 rounded-xl bg-rose-50/90 border border-rose-100 text-xs text-rose-700 font-medium text-center truncate">Henüz not eklenmedi ✨</div>
+        </div>
+      </section>
+
+      <!-- Telefon 2: Sevgilinin Widget'ı -->
+      <section id="phoneCardB" class="bg-slate-900 rounded-[2rem] p-3.5 shadow-xl border-[3px] border-slate-800/90 w-full relative overflow-hidden">
+        <div class="flex items-center justify-between px-2 pb-2.5 text-xs">
+          <span class="font-bold text-white flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+            Sevgilinin Telefonu
+          </span>
+          <span id="statusB" class="text-[11px] text-slate-400">Çizime hazır</span>
+        </div>
+
+        <div class="bg-white rounded-[1.4rem] p-2.5 shadow-inner relative">
+          <!-- Duygu Durumu Satırı -->
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+            <span id="moodBadgePartnerB" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/80">Sen: 🥺 Özledim</span>
+            <span id="moodBadgeMeB" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/80">Sevgilin: 🥰 Aşık</span>
+          </div>
+
+          <!-- Çizim Tuvali -->
+          <div id="canvasWrapB" class="relative w-full aspect-square rounded-2xl border border-slate-200 overflow-hidden theme-dots transition-colors">
+            <canvas id="canvasB" class="w-full h-full block"></canvas>
+            <div id="hintB" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-slate-400 select-none transition-opacity duration-300">
+              <span class="text-2xl mb-1">💌</span>
+              <span class="text-xs font-medium">Buradan da çizip test edebilirsin</span>
+            </div>
+            <div id="heartBadgeB" class="hidden pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-rose-500/90 text-white text-[10px] font-semibold shadow-sm whitespace-nowrap"></div>
+          </div>
+
+          <!-- Alt Widget Notu -->
+          <div id="widgetNoteB" class="mt-2 px-3 py-1.5 rounded-xl bg-indigo-50/90 border border-indigo-100 text-xs text-indigo-700 font-medium text-center truncate">Henüz not eklenmedi ✨</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Tek ve Düzenli Sekmeli Kontrol Paneli (Dock) -->
+    <section class="w-full bg-white/95 backdrop-blur-md border border-white rounded-3xl shadow-lg p-3.5">
+      <!-- Sekme Başlıkları -->
+      <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100 overflow-x-auto">
+        <div class="flex items-center gap-1.5" role="tablist">
+          <button type="button" data-tab="brush" class="dock-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition whitespace-nowrap">🎨 Fırça</button>
+          <button type="button" data-tab="media" class="dock-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">✨ Çıkartma & Foto</button>
+          <button type="button" data-tab="mood" class="dock-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">🥰 Mod & Not</button>
+          <button type="button" data-tab="memories" class="dock-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">🖼 Tema & Anılar <span id="memoryCount" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-800">0</span></button>
+        </div>
+
+        <!-- Her Sekmede Erişilebilir Geri Al & Çizgi Sayısı -->
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="hidden sm:inline text-[11px] text-slate-400">Hamle: <strong id="strokeCount" class="text-slate-700">0</strong></span>
+          <button id="eraserBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition active:scale-95">
+            <span>🧹</span> Silgi
+          </button>
+          <button id="undoBtn" type="button" disabled class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition active:scale-95">
+            <span>↩</span> Geri Al
+          </button>
+        </div>
+      </div>
+
+      <!-- SEKME 1: Fırça, Özel Renk, Kalınlık ve Opaklık -->
+      <div id="tab-brush" class="dock-panel flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Renk Paleti">
+            <button type="button" data-color="#f43f5e" data-label="Gül" title="Gül" class="color-btn w-7 h-7 rounded-full bg-rose-500 ring-2 ring-offset-2 ring-rose-500 transition active:scale-90"></button>
+            <button type="button" data-color="#6366f1" data-label="Lacivert" title="Lacivert" class="color-btn w-7 h-7 rounded-full bg-indigo-500 ring-2 ring-offset-2 ring-transparent hover:scale-105 transition active:scale-90"></button>
+            <button type="button" data-color="#06b6d4" data-label="Turkuaz" title="Turkuaz" class="color-btn w-7 h-7 rounded-full bg-cyan-500 ring-2 ring-offset-2 ring-transparent hover:scale-105 transition active:scale-90"></button>
+            <button type="button" data-color="#10b981" data-label="Zümrüt" title="Zümrüt" class="color-btn w-7 h-7 rounded-full bg-emerald-500 ring-2 ring-offset-2 ring-transparent hover:scale-105 transition active:scale-90"></button>
+            <button type="button" data-color="#f59e0b" data-label="Kehribar" title="Kehribar" class="color-btn w-7 h-7 rounded-full bg-amber-500 ring-2 ring-offset-2 ring-transparent hover:scale-105 transition active:scale-90"></button>
+            <button type="button" data-color="#a855f7" data-label="Mor" title="Mor" class="color-btn w-7 h-7 rounded-full bg-purple-500 ring-2 ring-offset-2 ring-transparent hover:scale-105 transition active:scale-90"></button>
+            <button type="button" data-color="#1e293b" data-label="Siyah" title="Siyah" class="color-btn w-7 h-7 rounded-full bg-slate-800 ring-2 ring-offset-2 ring-transparent hover:scale-105 transition active:scale-90"></button>
+            <button type="button" data-color="#ffffff" data-label="Beyaz" title="Beyaz" class="color-btn w-7 h-7 rounded-full bg-white border border-slate-300 ring-2 ring-offset-2 ring-transparent hover:scale-105 transition active:scale-90"></button>
+
+            <label for="customColorInput" title="Özel renk seç" class="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer transition">
+              <span id="customColorSwatch" class="w-5 h-5 rounded-full border border-white shadow-xs" style="background: #f43f5e;"></span>
+              <span id="customColorHex" class="text-[11px] font-mono font-semibold text-slate-700">#F43F5E</span>
+              <input id="customColorInput" type="color" value="#f43f5e" class="sr-only" />
+            </label>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <div class="w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center shrink-0">
+              <span id="brushPreviewDot" class="rounded-full transition-all duration-100" style="width: 5px; height: 5px; background-color: #f43f5e; opacity: 1;"></span>
+            </div>
+            <button type="button" data-size="2" data-label="İnce" class="size-btn px-2 py-1 rounded-lg text-[11px] font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition">İnce</button>
+            <button type="button" data-size="5" data-label="Orta" class="size-btn px-2 py-1 rounded-lg text-[11px] font-semibold border border-slate-900 bg-slate-900 text-white transition">Orta</button>
+            <button type="button" data-size="12" data-label="Kalın" class="size-btn px-2 py-1 rounded-lg text-[11px] font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Kalın</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="flex items-center gap-2.5 bg-slate-50/90 rounded-xl px-3 py-2 border border-slate-100">
+            <label for="sizeSlider" class="text-xs font-medium text-slate-500 whitespace-nowrap">Kalınlık</label>
+            <input id="sizeSlider" type="range" min="1" max="32" step="1" value="5" class="w-full accent-rose-500 cursor-pointer" />
+            <span id="sizeValueLabel" class="text-xs font-mono font-bold text-slate-700 w-9 text-right">5px</span>
+          </div>
+          <div class="flex items-center gap-2.5 bg-slate-50/90 rounded-xl px-3 py-2 border border-slate-100">
+            <label for="opacitySlider" class="text-xs font-medium text-slate-500 whitespace-nowrap">Opaklık</label>
+            <input id="opacitySlider" type="range" min="15" max="100" step="5" value="100" class="w-full accent-indigo-500 cursor-pointer" />
+            <span id="opacityValueLabel" class="text-xs font-mono font-bold text-slate-700 w-10 text-right">%100</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEKME 2: Çıkartmalar, Galeriden Fotoğraf Ekleme ve Kalp Gönderme -->
+      <div id="tab-media" class="dock-panel hidden flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Çıkartmalar">
+          <span class="text-xs font-medium text-slate-500 mr-1">Çıkartma:</span>
+          <button type="button" data-sticker="❤️" class="sticker-btn w-9 h-9 rounded-xl text-base flex items-center justify-center border border-slate-200 bg-white hover:bg-rose-50 transition active:scale-90">❤️</button>
+          <button type="button" data-sticker="😘" class="sticker-btn w-9 h-9 rounded-xl text-base flex items-center justify-center border border-slate-200 bg-white hover:bg-rose-50 transition active:scale-90">😘</button>
+          <button type="button" data-sticker="✨" class="sticker-btn w-9 h-9 rounded-xl text-base flex items-center justify-center border border-slate-200 bg-white hover:bg-rose-50 transition active:scale-90">✨</button>
+          <button type="button" data-sticker="🌸" class="sticker-btn w-9 h-9 rounded-xl text-base flex items-center justify-center border border-slate-200 bg-white hover:bg-rose-50 transition active:scale-90">🌸</button>
+          <button type="button" data-sticker="🔥" class="sticker-btn w-9 h-9 rounded-xl text-base flex items-center justify-center border border-slate-200 bg-white hover:bg-rose-50 transition active:scale-90">🔥</button>
+          <button type="button" data-sticker="🦋" class="sticker-btn w-9 h-9 rounded-xl text-base flex items-center justify-center border border-slate-200 bg-white hover:bg-rose-50 transition active:scale-90">🦋</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="photoInput" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 cursor-pointer transition active:scale-95">
+            <span>📷</span> Fotoğraf Ekle
+            <input id="photoInput" type="file" accept="image/*" class="sr-only" />
+          </label>
+          <button id="removePhotoBtn" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 transition">Fotoğrafı Kaldır</button>
+          <button id="sendHeartDockBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500 hover:bg-rose-600 text-white shadow-xs transition active:scale-95">
+            <span>💓</span> Seni Düşündüm!
+          </button>
+        </div>
+      </div>
+
+      <!-- SEKME 3: Duygu Durumları ve Widget Notu -->
+      <div id="tab-mood" class="dock-panel hidden flex flex-col gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-xl shrink-0" role="group" aria-label="Kim Seçiyor">
+            <button id="moodRoleMeBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-rose-600 shadow-xs transition">Sen</button>
+            <button id="moodRolePartnerBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-indigo-600 transition">Sevgilin</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Duygu Durumları">
+            <button type="button" data-mood="🥰 Aşık" class="mood-btn px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white hover:bg-rose-50 transition active:scale-95">🥰 Aşık</button>
+            <button type="button" data-mood="😊 Mutlu" class="mood-btn px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white hover:bg-rose-50 transition active:scale-95">😊 Mutlu</button>
+            <button type="button" data-mood="🥺 Özledim" class="mood-btn px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white hover:bg-rose-50 transition active:scale-95">🥺 Özledim</button>
+            <button type="button" data-mood="🤗 Sarıl" class="mood-btn px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white hover:bg-rose-50 transition active:scale-95">🤗 Sarıl</button>
+            <button type="button" data-mood="😴 Uykulu" class="mood-btn px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white hover:bg-rose-50 transition active:scale-95">😴 Uykulu</button>
+            <button type="button" data-mood="😤 Trip" class="mood-btn px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white hover:bg-rose-50 transition active:scale-95">😤 Trip</button>
+            <button type="button" data-mood="😔 Yorgun" class="mood-btn px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white hover:bg-rose-50 transition active:scale-95">😔 Yorgun</button>
+            <button type="button" data-mood="🤩 Enerjik" class="mood-btn px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white hover:bg-rose-50 transition active:scale-95">🤩 Enerjik</button>
+          </div>
+        </div>
+
+        <form id="noteForm" class="flex items-center gap-2">
+          <input id="noteInput" type="text" maxlength="60" placeholder="Widget altına kısa bir sevgi notu bırak..." class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs text-slate-800 bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-400" />
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition active:scale-95 whitespace-nowrap">Notu Gönder</button>
+        </form>
+      </div>
+
+      <!-- SEKME 4: Tuval Temaları ve Anı Galerisi -->
+      <div id="tab-memories" class="dock-panel hidden flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Tuval Teması">
+            <span class="text-xs font-medium text-slate-500">Arka Plan:</span>
+            <button type="button" data-theme="dots" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-900 bg-slate-900 text-white transition">Noktalı</button>
+            <button type="button" data-theme="rose" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-rose-50 transition">Pastel</button>
+            <button type="button" data-theme="grid" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-amber-50 transition">Defter</button>
+            <button type="button" data-theme="night" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-800 hover:text-white transition">Gece</button>
+          </div>
+
+          <button id="saveMemoryBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-xs transition active:scale-95">
+            <span>📌</span> Bu Çizimi Anıya Kaydet
+          </button>
+        </div>
+
+        <div id="memoriesGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5 pt-1">
+          <p class="col-span-full text-xs text-slate-400 text-center py-3">Henüz kayıtlı anı yok — çizim yapıp yukarıdan <strong>Bu Çizimi Anıya Kaydet</strong>'e basabilirsin.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Oda Kodu & Firebase Bulut Bağlantı Modalı -->
+  <div id="firebaseModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-bold text-slate-900">Oda Kodu ve Bulut Senkronu</h2>
+        <button id="closeModalBtn" type="button" aria-label="Kapat" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Oda Kodu -->
+      <div class="mb-4 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+        <label for="roomInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Ortak Oda Kodu</label>
+        <div class="flex items-center gap-1.5">
+          <input id="roomInput" type="text" maxlength="20" value="ASK-2026" class="flex-1 px-3 py-1.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider text-slate-800 bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-400" />
+          <button id="newRoomBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition">Yeni</button>
+          <button id="copyRoomBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition">Kopyala</button>
+        </div>
+      </div>
+
+      <!-- Firebase URL -->
+      <label for="firebaseUrlInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Firebase Database URL</label>
+      <input id="firebaseUrlInput" type="url" placeholder="https://proje-adin-default-rtdb.firebaseio.com" class="w-full px-3 py-2 rounded-xl text-xs font-mono text-slate-800 bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-400 mb-2" />
+      <p id="firebaseError" class="hidden text-xs text-rose-600 mb-3"></p>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-4">
+        <button id="copyInviteBtn" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">Davet Linki Kopyala</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="disconnectCloudBtn" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Demo Modu</button>
+          <button id="connectCloudBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-500 hover:bg-rose-600 text-white shadow-xs transition active:scale-95">Bağlan ve Senkronize Et</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bildirim Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-medium shadow-lg opacity-0 transition-opacity duration-200"></div>
+
+  <script>
+    // 1. Uygulama Durumu
+    const strokes = [];
+    const toolState = {
+      color: '#f43f5e',
+      colorLabel: 'Gül',
+      size: 5,
+      opacity: 1,
+      isEraser: false,
+      activeSticker: null
+    };
+    let sharedNote = '';
+    let activeTheme = 'dots';
+    let memories = [];
+    let activeMoodRole = 'me';
+    let moods = { me: '🥰 Aşık', partner: '🥺 Özledim' };
+    let bgPhotoDataUrl = '';
+    let bgPhotoImg = null;
+    let lastHeartAt = 0;
+
+    const THEME_CONFIG = {
+      dots: { cls: 'theme-dots', bg: '#ffffff', dot: '#e2e8f0', type: 'dots', noteBg: '#fff1f2', noteColor: '#be123c' },
+      rose: { cls: 'theme-rose', bg: '#fff1f2', dot: '#fecdd3', type: 'dots', noteBg: '#ffe4e6', noteColor: '#9f1239' },
+      grid: { cls: 'theme-grid', bg: '#fffbeb', dot: '#fde68a', type: 'grid', noteBg: '#fef3c7', noteColor: '#92400e' },
+      night: { cls: 'theme-night', bg: '#0f172a', dot: '#334155', type: 'dots', noteBg: '#1e293b', noteColor: '#f8fafc' }
+    };
+
+    const canvasA = document.getElementById('canvasA');
+    const canvasB = document.getElementById('canvasB');
+    const ctxA = canvasA.getContext('2d');
+    const ctxB = canvasB.getContext('2d');
+
+    const hintA = document.getElementById('hintA');
+    const hintB = document.getElementById('hintB');
+    const statusA = document.getElementById('statusA');
+    const statusB = document.getElementById('statusB');
+    const heartBadgeA = document.getElementById('heartBadgeA');
+    const heartBadgeB = document.getElementById('heartBadgeB');
+    const strokeCountEl = document.getElementById('strokeCount');
+    const activeToolLabel = document.getElementById('activeToolLabel');
+    const clearBtn = document.getElementById('clearBtn');
+    const eraserBtn = document.getElementById('eraserBtn');
+    const undoBtn = document.getElementById('undoBtn');
+    const colorBtns = Array.from(document.querySelectorAll('.color-btn'));
+    const sizeBtns = Array.from(document.querySelectorAll('.size-btn'));
+    const stickerBtns = Array.from(document.querySelectorAll('.sticker-btn'));
+    const dockTabs = Array.from(document.querySelectorAll('.dock-tab'));
+    const dockPanels = Array.from(document.querySelectorAll('.dock-panel'));
+
+    const downloadBtn = document.getElementById('downloadBtn');
+    const noteForm = document.getElementById('noteForm');
+    const noteInput = document.getElementById('noteInput');
+    const widgetNoteA = document.getElementById('widgetNoteA');
+    const widgetNoteB = document.getElementById('widgetNoteB');
+    const canvasWrapA = document.getElementById('canvasWrapA');
+    const canvasWrapB = document.getElementById('canvasWrapB');
+    const themeBtns = Array.from(document.querySelectorAll('.theme-btn'));
+    const saveMemoryBtn = document.getElementById('saveMemoryBtn');
+    const memoriesGrid = document.getElementById('memoriesGrid');
+    const memoryCountEl = document.getElementById('memoryCount');
+    const copyInviteBtn = document.getElementById('copyInviteBtn');
+    const customColorInput = document.getElementById('customColorInput');
+    const customColorHex = document.getElementById('customColorHex');
+    const customColorSwatch = document.getElementById('customColorSwatch');
+    const sizeSlider = document.getElementById('sizeSlider');
+    const sizeValueLabel = document.getElementById('sizeValueLabel');
+    const opacitySlider = document.getElementById('opacitySlider');
+    const opacityValueLabel = document.getElementById('opacityValueLabel');
+    const brushPreviewDot = document.getElementById('brushPreviewDot');
+    const moodRoleMeBtn = document.getElementById('moodRoleMeBtn');
+    const moodRolePartnerBtn = document.getElementById('moodRolePartnerBtn');
+    const moodBtns = Array.from(document.querySelectorAll('.mood-btn'));
+    const moodBadgeMeA = document.getElementById('moodBadgeMeA');
+    const moodBadgePartnerA = document.getElementById('moodBadgePartnerA');
+    const moodBadgeMeB = document.getElementById('moodBadgeMeB');
+    const moodBadgePartnerB = document.getElementById('moodBadgePartnerB');
+    const photoInput = document.getElementById('photoInput');
+    const removePhotoBtn = document.getElementById('removePhotoBtn');
+    const sendHeartBtn = document.getElementById('sendHeartBtn');
+    const sendHeartDockBtn = document.getElementById('sendHeartDockBtn');
+
+    const roomInput = document.getElementById('roomInput');
+    const newRoomBtn = document.getElementById('newRoomBtn');
+    const copyRoomBtn = document.getElementById('copyRoomBtn');
+    const viewDualBtn = document.getElementById('viewDualBtn');
+    const viewSingleBtn = document.getElementById('viewSingleBtn');
+    const phonesGrid = document.getElementById('phonesGrid');
+    const phoneCardB = document.getElementById('phoneCardB');
+    const syncBadge = document.getElementById('syncBadge');
+    const syncDot = document.getElementById('syncDot');
+    const syncBadgeText = document.getElementById('syncBadgeText');
+    const firebaseModalBtn = document.getElementById('firebaseModalBtn');
+    const firebaseModal = document.getElementById('firebaseModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const firebaseUrlInput = document.getElementById('firebaseUrlInput');
+    const firebaseError = document.getElementById('firebaseError');
+    const connectCloudBtn = document.getElementById('connectCloudBtn');
+    const disconnectCloudBtn = document.getElementById('disconnectCloudBtn');
+    const toastEl = document.getElementById('toast');
+
+    const syncState = {
+      roomCode: 'ASK-2026',
+      firebaseUrl: '',
+      isCloudConnected: false,
+      pollTimer: null,
+      lastUpdatedAt: 0,
+      isSyncing: false
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0');
+      toastEl.classList.add('opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('opacity-100');
+        toastEl.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function sanitizeRoomCode(raw) {
+      const cleaned = (raw || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
+      return cleaned || 'ASK-2026';
+    }
+
+    // Sekme Değiştirme
+    function switchDockTab(tabName) {
+      dockTabs.forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'dock-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition whitespace-nowrap'
+          : 'dock-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap';
+      });
+      dockPanels.forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== 'tab-' + tabName);
+      });
+    }
+
+    dockTabs.forEach((btn) => {
+      btn.addEventListener('click', () => switchDockTab(btn.dataset.tab));
+    });
+
+    // Kalp / Seni Düşündüm Animasyonu + Titreşim
+    function triggerHeartAnimation(timestampMs) {
+      const timeStr = new Date(timestampMs || Date.now()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      [heartBadgeA, heartBadgeB].forEach((b) => {
+        b.textContent = '💓 Seni düşündü! • ' + timeStr;
+        b.classList.remove('hidden');
+      });
+
+      if (navigator.vibrate) {
+        try { navigator.vibrate([50, 40, 80]); } catch (e) {}
+      }
+
+      [canvasWrapA, canvasWrapB].forEach((wrap) => {
+        const emojis = ['💓', '❤️', '💖', '✨', '🥰'];
+        for (let i = 0; i < 6; i++) {
+          const el = document.createElement('span');
+          el.className = 'floating-heart';
+          el.textContent = emojis[i % emojis.length];
+          el.style.left = (20 + Math.random() * 60) + '%';
+          el.style.animationDelay = (i * 0.1) + 's';
+          wrap.appendChild(el);
+          setTimeout(() => el.remove(), 1600);
+        }
+      });
+    }
+
+    function sendHeartbeat() {
+      lastHeartAt = Date.now();
+      triggerHeartAnimation(lastHeartAt);
+      showToast('💓 "Seni düşündüm" kalbi gönderildi!');
+      pushCloudState();
+    }
+
+    sendHeartBtn.addEventListener('click', sendHeartbeat);
+    sendHeartDockBtn.addEventListener('click', sendHeartbeat);
+
+    // Arka Plan Fotoğrafı Yükleme
+    function setBackgroundPhoto(dataUrl) {
+      bgPhotoDataUrl = dataUrl || '';
+      removePhotoBtn.classList.toggle('hidden', !bgPhotoDataUrl);
+      if (!bgPhotoDataUrl) {
+        bgPhotoImg = null;
+        redrawAll();
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        bgPhotoImg = img;
+        redrawAll();
+      };
+      img.src = bgPhotoDataUrl;
+    }
+
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          // Hafif kare önizleme (480x480) — bulut senkronunda hızlı olsun
+          const size = 480;
+          const tmp = document.createElement('canvas');
+          tmp.width = size;
+          tmp.height = size;
+          const tctx = tmp.getContext('2d');
+          const scale = Math.max(size / img.width, size / img.height);
+          const sw = img.width * scale;
+          const sh = img.height * scale;
+          tctx.drawImage(img, (size - sw) / 2, (size - sh) / 2, sw, sh);
+          const compressed = tmp.toDataURL('image/jpeg', 0.72);
+          setBackgroundPhoto(compressed);
+          pushCloudState();
+          showToast('📷 Fotoğraf tuvale eklendi!');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      photoInput.value = '';
+    });
+
+    removePhotoBtn.addEventListener('click', () => {
+      setBackgroundPhoto('');
+      pushCloudState();
+      showToast('Fotoğraf kaldırıldı');
+    });
+
+    // Yerel & Bulut Kayıt
+    function saveLocalState() {
+      try {
+        localStorage.setItem('couple_widget_room', syncState.roomCode);
+        localStorage.setItem('couple_widget_db', syncState.firebaseUrl);
+        localStorage.setItem('couple_widget_strokes_' + syncState.roomCode, JSON.stringify(strokes));
+        localStorage.setItem('couple_widget_note_' + syncState.roomCode, sharedNote);
+        localStorage.setItem('couple_widget_theme_' + syncState.roomCode, activeTheme);
+        localStorage.setItem('couple_widget_moods_' + syncState.roomCode, JSON.stringify(moods));
+        localStorage.setItem('couple_widget_photo_' + syncState.roomCode, bgPhotoDataUrl);
+      } catch (e) {}
+    }
+
+    function loadLocalStrokes() {
+      try {
+        const saved = localStorage.getItem('couple_widget_strokes_' + syncState.roomCode);
+        const savedNote = localStorage.getItem('couple_widget_note_' + syncState.roomCode);
+        const savedTheme = localStorage.getItem('couple_widget_theme_' + syncState.roomCode);
+        const savedMoods = localStorage.getItem('couple_widget_moods_' + syncState.roomCode);
+        const savedPhoto = localStorage.getItem('couple_widget_photo_' + syncState.roomCode);
+        strokes.length = 0;
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) strokes.push(...parsed);
+        }
+        sharedNote = savedNote || '';
+        activeTheme = THEME_CONFIG[savedTheme] ? savedTheme : 'dots';
+        if (savedMoods) {
+          const pm = JSON.parse(savedMoods);
+          if (pm && typeof pm.me === 'string' && typeof pm.partner === 'string') moods = pm;
+        }
+        setBackgroundPhoto(savedPhoto || '');
+      } catch (e) {}
+      applyTheme(activeTheme);
+      renderMoods();
+      renderNote();
+      redrawAll();
+    }
+
+    function updateSyncBadge() {
+      if (syncState.isCloudConnected) {
+        syncBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
+        syncDot.className = 'w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse';
+        syncBadgeText.textContent = 'Bulut • ' + syncState.roomCode;
+        disconnectCloudBtn.classList.remove('hidden');
+        copyInviteBtn.classList.remove('hidden');
+      } else {
+        syncBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        syncDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
+        syncBadgeText.textContent = 'Demo • ' + syncState.roomCode;
+        disconnectCloudBtn.classList.add('hidden');
+        copyInviteBtn.classList.add('hidden');
+      }
+    }
+
+    function getCloudEndpoint() {
+      const base = syncState.firebaseUrl.replace(/\/+$/, '');
+      return base + '/rooms/' + encodeURIComponent(syncState.roomCode) + '.json';
+    }
+
+    async function pushCloudState() {
+      saveLocalState();
+      if (!syncState.isCloudConnected) return;
+      const now = Date.now();
+      syncState.lastUpdatedAt = now;
+      let previewBase64 = '';
+      try {
+        const dataUrl = renderSnapshotDataUrl(450, true);
+        previewBase64 = dataUrl.split(',')[1] || '';
+      } catch (e) {}
+      try {
+        await fetch(getCloudEndpoint(), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            updatedAt: now,
+            strokes,
+            note: sharedNote,
+            theme: activeTheme,
+            moods,
+            bgPhoto: bgPhotoDataUrl,
+            lastHeartAt,
+            previewBase64
+          })
+        });
+        if (window.AndroidBridge && window.AndroidBridge.onDrawingUpdated) {
+          window.AndroidBridge.onDrawingUpdated();
+        }
+      } catch (err) {
+        statusA.textContent = 'Bağlantı hatası';
+      }
+    }
+
+    async function pullCloudState() {
+      if (!syncState.isCloudConnected || syncState.isSyncing) return;
+      syncState.isSyncing = true;
+      try {
+        const res = await fetch(getCloudEndpoint());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && typeof data.updatedAt === 'number' && data.updatedAt > syncState.lastUpdatedAt) {
+          syncState.lastUpdatedAt = data.updatedAt;
+          strokes.length = 0;
+          if (Array.isArray(data.strokes)) strokes.push(...data.strokes);
+          if (typeof data.note === 'string') sharedNote = data.note;
+          if (data.theme && THEME_CONFIG[data.theme]) applyTheme(data.theme);
+          if (data.moods && typeof data.moods.me === 'string' && typeof data.moods.partner === 'string') {
+            moods = { me: data.moods.me, partner: data.moods.partner };
+          }
+          if (typeof data.bgPhoto === 'string' && data.bgPhoto !== bgPhotoDataUrl) {
+            setBackgroundPhoto(data.bgPhoto);
+          }
+          if (typeof data.lastHeartAt === 'number' && data.lastHeartAt > lastHeartAt) {
+            lastHeartAt = data.lastHeartAt;
+            triggerHeartAnimation(lastHeartAt);
+          }
+          renderMoods();
+          renderNote();
+          redrawAll();
+          statusA.textContent = 'Buluttan güncellendi';
+          statusB.textContent = 'Buluttan güncellendi';
+        }
+      } catch (err) {
+        statusA.textContent = 'Yeniden bağlanıyor...';
+      } finally {
+        syncState.isSyncing = false;
+      }
+    }
+
+    function startCloudPolling() {
+      if (syncState.pollTimer) clearInterval(syncState.pollTimer);
+      syncState.pollTimer = setInterval(pullCloudState, 1500);
+    }
+
+    function stopCloudPolling() {
+      if (syncState.pollTimer) {
+        clearInterval(syncState.pollTimer);
+        syncState.pollTimer = null;
+      }
+    }
+
+    // 2. Tuval Boyutlandırma ve Çizim
+    function setupCanvasSize(canvas, ctx) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+    }
+
+    function drawSegmentOnBoth(p1, p2, color, width, isEraser = false, opacity = 1) {
+      [
+        { canvas: canvasA, ctx: ctxA },
+        { canvas: canvasB, ctx: ctxB }
+      ].forEach(({ canvas, ctx }) => {
+        const w = canvas.getBoundingClientRect().width;
+        const h = canvas.getBoundingClientRect().height;
+        ctx.save();
+        ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+        ctx.globalAlpha = isEraser ? 1 : opacity;
+        ctx.strokeStyle = isEraser ? 'rgba(0,0,0,1)' : color;
+        ctx.lineWidth = isEraser ? Math.max(8, width * 1.8) : width;
+        ctx.beginPath();
+        ctx.moveTo(p1.x * w, p1.y * h);
+        ctx.lineTo(p2.x * w, p2.y * h);
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    function drawFullStrokeOnBoth(item) {
+      if (!item.points || item.points.length === 0) return;
+      [
+        { canvas: canvasA, ctx: ctxA },
+        { canvas: canvasB, ctx: ctxB }
+      ].forEach(({ canvas, ctx }) => {
+        const w = canvas.getBoundingClientRect().width;
+        const h = canvas.getBoundingClientRect().height;
+        const isEraser = Boolean(item.isEraser);
+        const opacity = typeof item.opacity === 'number' ? item.opacity : 1;
+        ctx.save();
+        ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+        ctx.globalAlpha = isEraser ? 1 : opacity;
+        ctx.strokeStyle = isEraser ? 'rgba(0,0,0,1)' : item.color;
+        ctx.lineWidth = isEraser ? Math.max(8, item.width * 1.8) : item.width;
+        ctx.beginPath();
+        if (item.points.length === 1) {
+          const pt = item.points[0];
+          ctx.moveTo(pt.x * w, pt.y * h);
+          ctx.lineTo((pt.x + 0.0001) * w, (pt.y + 0.0001) * h);
+        } else {
+          ctx.moveTo(item.points[0].x * w, item.points[0].y * h);
+          for (let i = 1; i < item.points.length; i++) {
+            ctx.lineTo(item.points[i].x * w, item.points[i].y * h);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    function drawStickerOnBoth(item) {
+      [
+        { canvas: canvasA, ctx: ctxA },
+        { canvas: canvasB, ctx: ctxB }
+      ].forEach(({ canvas, ctx }) => {
+        const rect = canvas.getBoundingClientRect();
+        const fontSize = Math.max(20, Math.round(rect.width * (item.scale || 0.11)));
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.font = fontSize + 'px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.emoji, item.x * rect.width, item.y * rect.height);
+        ctx.restore();
+      });
+    }
+
+    function applyTheme(themeKey) {
+      activeTheme = THEME_CONFIG[themeKey] ? themeKey : 'dots';
+      const cfg = THEME_CONFIG[activeTheme];
+      const baseClasses = 'relative w-full aspect-square rounded-2xl border overflow-hidden transition-colors ';
+      const borderCls = activeTheme === 'night' ? 'border-slate-700 ' : 'border-slate-200 ';
+      canvasWrapA.className = baseClasses + borderCls + cfg.cls;
+      canvasWrapB.className = baseClasses + borderCls + cfg.cls;
+
+      themeBtns.forEach((btn) => {
+        const isSelected = btn.dataset.theme === activeTheme;
+        btn.className = isSelected
+          ? 'theme-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-900 bg-slate-900 text-white transition'
+          : 'theme-btn px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition';
+      });
+    }
+
+    function renderMoods() {
+      moodBadgeMeA.textContent = 'Sen: ' + moods.me;
+      moodBadgePartnerA.textContent = 'Sevgilin: ' + moods.partner;
+      moodBadgePartnerB.textContent = 'Sen: ' + moods.partner;
+      moodBadgeMeB.textContent = 'Sevgilin: ' + moods.me;
+
+      const activeMoodVal = moods[activeMoodRole];
+      moodRoleMeBtn.className = activeMoodRole === 'me'
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-rose-600 shadow-xs transition'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-rose-600 transition';
+      moodRolePartnerBtn.className = activeMoodRole === 'partner'
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-indigo-600 shadow-xs transition'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-indigo-600 transition';
+
+      moodBtns.forEach((btn) => {
+        const isSelected = btn.dataset.mood === activeMoodVal;
+        if (isSelected) {
+          btn.className = activeMoodRole === 'me'
+            ? 'mood-btn px-2.5 py-1 rounded-full text-xs font-semibold border-2 border-rose-500 bg-rose-50 text-rose-700 transition active:scale-95'
+            : 'mood-btn px-2.5 py-1 rounded-full text-xs font-semibold border-2 border-indigo-500 bg-indigo-50 text-indigo-700 transition active:scale-95';
+        } else {
+          btn.className = 'mood-btn px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-rose-50 transition active:scale-95';
+        }
+      });
+    }
+
+    function renderNote() {
+      const display = sharedNote.trim() ? sharedNote.trim() : 'Henüz not eklenmedi ✨';
+      widgetNoteA.textContent = display;
+      widgetNoteB.textContent = display;
+      if (document.activeElement !== noteInput) {
+        noteInput.value = sharedNote;
+      }
+    }
+
+    function redrawAll() {
+      [
+        { canvas: canvasA, ctx: ctxA },
+        { canvas: canvasB, ctx: ctxB }
+      ].forEach(({ canvas, ctx }) => {
+        const rect = canvas.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        if (bgPhotoImg) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.drawImage(bgPhotoImg, 0, 0, rect.width, rect.height);
+          ctx.restore();
+        }
+      });
+
+      for (const item of strokes) {
+        if (item.type === 'sticker') {
+          drawStickerOnBoth(item);
+        } else if (item.points) {
+          drawFullStrokeOnBoth(item);
+        }
+      }
+      updateUIState();
+    }
+
+    function updateUIState() {
+      const hasContent = strokes.length > 0 || Boolean(bgPhotoImg);
+      hintA.style.opacity = hasContent ? '0' : '1';
+      hintB.style.opacity = hasContent ? '0' : '1';
+      strokeCountEl.textContent = String(strokes.length);
+      undoBtn.disabled = strokes.length === 0;
+
+      const opPct = Math.round(toolState.opacity * 100);
+      if (toolState.activeSticker) {
+        activeToolLabel.textContent = 'Çıkartma ' + toolState.activeSticker + ' (Tuvale dokun)';
+        activeToolLabel.style.color = '#e11d48';
+      } else if (toolState.isEraser) {
+        activeToolLabel.textContent = 'Silgi (' + toolState.size + 'px)';
+        activeToolLabel.style.color = '#475569';
+      } else {
+        activeToolLabel.textContent = 'Kalem • ' + toolState.colorLabel + ' (' + toolState.size + 'px • %' + opPct + ')';
+        activeToolLabel.style.color = toolState.color === '#ffffff' ? '#475569' : toolState.color;
+      }
+    }
+
+    function updateToolbarStyles() {
+      colorBtns.forEach((btn) => {
+        const isSelected = !toolState.isEraser && !toolState.activeSticker && btn.dataset.color === toolState.color;
+        btn.classList.toggle('ring-transparent', !isSelected);
+        btn.style.boxShadow = isSelected ? '0 0 0 2px #fff, 0 0 0 4px ' + toolState.color : '';
+      });
+
+      stickerBtns.forEach((btn) => {
+        const isSelected = toolState.activeSticker === btn.dataset.sticker;
+        btn.className = isSelected
+          ? 'sticker-btn w-9 h-9 rounded-xl text-base flex items-center justify-center border-2 border-rose-500 bg-rose-50 scale-105 transition active:scale-90'
+          : 'sticker-btn w-9 h-9 rounded-xl text-base flex items-center justify-center border border-slate-200 bg-white hover:bg-rose-50 transition active:scale-90';
+      });
+
+      sizeBtns.forEach((btn) => {
+        const isSelected = Number(btn.dataset.size) === toolState.size;
+        btn.className = isSelected
+          ? 'size-btn px-2 py-1 rounded-lg text-[11px] font-semibold border border-slate-900 bg-slate-900 text-white transition'
+          : 'size-btn px-2 py-1 rounded-lg text-[11px] font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition';
+      });
+
+      sizeSlider.value = String(toolState.size);
+      sizeValueLabel.textContent = toolState.size + 'px';
+      const opPct = Math.round(toolState.opacity * 100);
+      opacitySlider.value = String(opPct);
+      opacityValueLabel.textContent = '%' + opPct;
+      customColorInput.value = toolState.color;
+      customColorHex.textContent = toolState.color.toUpperCase();
+      customColorSwatch.style.background = toolState.color;
+
+      const dotSize = Math.min(28, Math.max(3, toolState.size));
+      brushPreviewDot.style.width = dotSize + 'px';
+      brushPreviewDot.style.height = dotSize + 'px';
+      if (toolState.isEraser) {
+        brushPreviewDot.style.backgroundColor = '#ffffff';
+        brushPreviewDot.style.border = '1.5px dashed #64748b';
+        brushPreviewDot.style.opacity = '1';
+      } else {
+        brushPreviewDot.style.backgroundColor = toolState.color;
+        brushPreviewDot.style.border = toolState.color === '#ffffff' ? '1px solid #cbd5e1' : 'none';
+        brushPreviewDot.style.opacity = String(toolState.opacity);
+      }
+
+      eraserBtn.className = toolState.isEraser
+        ? 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white border border-slate-900 transition active:scale-95'
+        : 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition active:scale-95';
+
+      updateUIState();
+    }
+
+    // 3. Anı Galerisi ve PNG Çıktı
+    function loadMemories() {
+      try {
+        const raw = localStorage.getItem('couple_widget_memories');
+        memories = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(memories)) memories = [];
+      } catch (e) {
+        memories = [];
+      }
+      renderMemories();
+    }
+
+    function saveMemoriesToStorage() {
+      try {
+        localStorage.setItem('couple_widget_memories', JSON.stringify(memories));
+      } catch (e) {}
+    }
+
+    function renderSnapshotDataUrl(size, includeFooter) {
+      const cfg = THEME_CONFIG[activeTheme] || THEME_CONFIG.dots;
+      const exportCanvas = document.createElement('canvas');
+      const footerH = includeFooter && sharedNote.trim() ? Math.round(size * 0.1) : 0;
+      exportCanvas.width = size;
+      exportCanvas.height = size + footerH;
+      const ectx = exportCanvas.getContext('2d');
+
+      ectx.fillStyle = cfg.bg;
+      ectx.fillRect(0, 0, size, size + footerH);
+
+      if (!bgPhotoImg) {
+        if (cfg.type === 'grid') {
+          ectx.strokeStyle = cfg.dot;
+          ectx.lineWidth = 1.5;
+          const step = Math.round(size / 22);
+          for (let g = step; g < size; g += step) {
+            ectx.beginPath(); ectx.moveTo(g, 0); ectx.lineTo(g, size); ectx.stroke();
+            ectx.beginPath(); ectx.moveTo(0, g); ectx.lineTo(size, g); ectx.stroke();
+          }
+        } else {
+          ectx.fillStyle = cfg.dot;
+          const step = Math.round(size / 26);
+          for (let gx = step; gx < size; gx += step) {
+            for (let gy = step; gy < size; gy += step) {
+              ectx.beginPath();
+              ectx.arc(gx, gy, Math.max(1.2, size / 420), 0, Math.PI * 2);
+              ectx.fill();
+            }
+          }
+        }
+      }
+
+      ectx.drawImage(canvasA, 0, 0, size, size);
+
+      if (includeFooter) {
+        const pillH = Math.round(size * 0.062);
+        ectx.fillStyle = activeTheme === 'night' ? 'rgba(30,41,59,0.85)' : 'rgba(255,255,255,0.88)';
+        ectx.fillRect(0, 0, size, pillH);
+        ectx.fillStyle = activeTheme === 'night' ? '#f8fafc' : '#334155';
+        ectx.font = '600 ' + Math.round(size * 0.026) + 'px Inter, -apple-system, sans-serif';
+        ectx.textAlign = 'center';
+        ectx.textBaseline = 'middle';
+        ectx.fillText('Sen: ' + moods.me + '   •   Sevgilin: ' + moods.partner, size / 2, pillH / 2);
+      }
+
+      if (footerH > 0) {
+        ectx.fillStyle = cfg.noteBg;
+        ectx.fillRect(0, size, size, footerH);
+        ectx.fillStyle = cfg.noteColor;
+        ectx.font = '600 ' + Math.round(size * 0.034) + 'px Inter, -apple-system, sans-serif';
+        ectx.textAlign = 'center';
+        ectx.textBaseline = 'middle';
+        ectx.fillText(sharedNote.trim(), size / 2, size + footerH / 2);
+      }
+
+      return exportCanvas.toDataURL('image/png');
+    }
+
+    function renderMemories() {
+      memoryCountEl.textContent = String(memories.length);
+      if (memories.length === 0) {
+        memoriesGrid.innerHTML = '<p class="col-span-full text-xs text-slate-400 text-center py-3">Henüz kayıtlı anı yok — çizim yapıp yukarıdan <strong>Bu Çizimi Anıya Kaydet</strong>\'e basabilirsin.</p>';
+        return;
+      }
+      memoriesGrid.innerHTML = memories.map((m) => `
+        <div class="group rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs flex flex-col">
+          <div class="relative aspect-square bg-slate-50 overflow-hidden">
+            <img src="${m.thumb}" alt="Kayıtlı çizim" class="w-full h-full object-cover" />
+            <button type="button" data-del-memory="${m.id}" title="Sil" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 text-white text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition">×</button>
+          </div>
+          <div class="p-2 flex flex-col gap-1">
+            <span class="text-[11px] font-medium text-slate-700 truncate">${m.note ? m.note.replace(/</g, '&lt;') : 'İsimsiz çizim'}</span>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] text-slate-400">${m.date}</span>
+              <button type="button" data-load-memory="${m.id}" class="text-[11px] font-semibold text-rose-600 hover:underline">Yükle</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 4. Çizim Olayları
+    function attachDrawingEvents(canvas, ownStatusEl, otherStatusEl, ownerName) {
+      let isDrawing = false;
+      let currentStroke = null;
+
+      function getNormalizedPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)),
+          y: Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height))
+        };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const pt = getNormalizedPoint(e);
+        if (toolState.activeSticker) {
+          const stickerItem = {
+            type: 'sticker',
+            emoji: toolState.activeSticker,
+            x: pt.x,
+            y: pt.y,
+            scale: Math.min(0.24, Math.max(0.06, 0.06 + toolState.size * 0.006))
+          };
+          strokes.push(stickerItem);
+          drawStickerOnBoth(stickerItem);
+          updateUIState();
+          ownStatusEl.textContent = 'Çıkartma eklendi';
+          otherStatusEl.textContent = ownerName + ' çıkartma ekledi';
+          pushCloudState();
+          return;
+        }
+        canvas.setPointerCapture(e.pointerId);
+        isDrawing = true;
+        currentStroke = {
+          type: 'stroke',
+          color: toolState.color,
+          width: toolState.size,
+          opacity: toolState.opacity,
+          isEraser: toolState.isEraser,
+          points: [pt]
+        };
+        strokes.push(currentStroke);
+        drawSegmentOnBoth(pt, { x: pt.x + 0.0001, y: pt.y + 0.0001 }, currentStroke.color, currentStroke.width, currentStroke.isEraser, currentStroke.opacity);
+        updateUIState();
+        ownStatusEl.textContent = toolState.isEraser ? 'Siliyor...' : 'Çiziyor...';
+        otherStatusEl.textContent = ownerName + (toolState.isEraser ? ' siliyor...' : ' çiziyor...');
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDrawing || !currentStroke) return;
+        const pt = getNormalizedPoint(e);
+        const prev = currentStroke.points[currentStroke.points.length - 1];
+        currentStroke.points.push(pt);
+        drawSegmentOnBoth(prev, pt, currentStroke.color, currentStroke.width, currentStroke.isEraser, currentStroke.opacity);
+      });
+
+      function stopDrawing() {
+        if (!isDrawing) return;
+        const needsSmoothRedraw = currentStroke && currentStroke.opacity < 1;
+        isDrawing = false;
+        currentStroke = null;
+        if (needsSmoothRedraw) redrawAll();
+        ownStatusEl.textContent = syncState.isCloudConnected ? 'Buluta gönderildi' : 'Senkronize edildi';
+        otherStatusEl.textContent = 'Güncellendi';
+        pushCloudState();
+      }
+
+      canvas.addEventListener('pointerup', stopDrawing);
+      canvas.addEventListener('pointercancel', stopDrawing);
+    }
+
+    // 5. Tüm Buton Olayları
+    colorBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        toolState.color = btn.dataset.color;
+        toolState.colorLabel = btn.dataset.label;
+        toolState.isEraser = false;
+        toolState.activeSticker = null;
+        updateToolbarStyles();
+      });
+    });
+
+    customColorInput.addEventListener('input', (e) => {
+      toolState.color = e.target.value;
+      toolState.colorLabel = e.target.value.toUpperCase();
+      toolState.isEraser = false;
+      toolState.activeSticker = null;
+      updateToolbarStyles();
+    });
+
+    sizeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        toolState.size = Number(btn.dataset.size);
+        updateToolbarStyles();
+      });
+    });
+
+    sizeSlider.addEventListener('input', (e) => {
+      toolState.size = Number(e.target.value);
+      updateToolbarStyles();
+    });
+
+    opacitySlider.addEventListener('input', (e) => {
+      toolState.opacity = Number(e.target.value) / 100;
+      toolState.isEraser = false;
+      toolState.activeSticker = null;
+      updateToolbarStyles();
+    });
+
+    stickerBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const emoji = btn.dataset.sticker;
+        toolState.activeSticker = toolState.activeSticker === emoji ? null : emoji;
+        toolState.isEraser = false;
+        updateToolbarStyles();
+      });
+    });
+
+    eraserBtn.addEventListener('click', () => {
+      toolState.isEraser = !toolState.isEraser;
+      if (toolState.isEraser) toolState.activeSticker = null;
+      updateToolbarStyles();
+    });
+
+    undoBtn.addEventListener('click', () => {
+      if (strokes.length === 0) return;
+      strokes.pop();
+      redrawAll();
+      statusA.textContent = 'Geri alındı';
+      statusB.textContent = 'Geri alındı';
+      pushCloudState();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      strokes.length = 0;
+      setBackgroundPhoto('');
+      redrawAll();
+      statusA.textContent = 'Temizlendi';
+      statusB.textContent = 'Temizlendi';
+      pushCloudState();
+    });
+
+    moodRoleMeBtn.addEventListener('click', () => {
+      activeMoodRole = 'me';
+      renderMoods();
+    });
+
+    moodRolePartnerBtn.addEventListener('click', () => {
+      activeMoodRole = 'partner';
+      renderMoods();
+    });
+
+    moodBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        moods[activeMoodRole] = btn.dataset.mood;
+        renderMoods();
+        pushCloudState();
+        showToast((activeMoodRole === 'me' ? 'Senin modun: ' : 'Sevgilinin modu: ') + btn.dataset.mood);
+      });
+    });
+
+    noteForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sharedNote = noteInput.value.trim();
+      renderNote();
+      pushCloudState();
+      showToast(sharedNote ? 'Widget notu gönderildi!' : 'Not temizlendi');
+    });
+
+    themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyTheme(btn.dataset.theme);
+        pushCloudState();
+      });
+    });
+
+    saveMemoryBtn.addEventListener('click', () => {
+      if (strokes.length === 0 && !sharedNote.trim() && !bgPhotoDataUrl) {
+        showToast('Önce tuvale bir şeyler ekle!');
+        return;
+      }
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' }) + ' ' +
+        now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      const item = {
+        id: 'mem_' + Date.now(),
+        date: dateStr,
+        note: sharedNote.trim(),
+        theme: activeTheme,
+        bgPhoto: bgPhotoDataUrl,
+        strokes: JSON.parse(JSON.stringify(strokes)),
+        thumb: renderSnapshotDataUrl(300, false)
+      };
+      memories.unshift(item);
+      if (memories.length > 12) memories.pop();
+      saveMemoriesToStorage();
+      renderMemories();
+      showToast('Anı galerisine kaydedildi!');
+    });
+
+    memoriesGrid.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-del-memory]');
+      if (delBtn) {
+        const id = delBtn.dataset.delMemory;
+        memories = memories.filter((m) => m.id !== id);
+        saveMemoriesToStorage();
+        renderMemories();
+        showToast('Anı silindi');
+        return;
+      }
+      const loadBtn = e.target.closest('[data-load-memory]');
+      if (loadBtn) {
+        const id = loadBtn.dataset.loadMemory;
+        const found = memories.find((m) => m.id === id);
+        if (!found) return;
+        strokes.length = 0;
+        if (Array.isArray(found.strokes)) strokes.push(...JSON.parse(JSON.stringify(found.strokes)));
+        sharedNote = found.note || '';
+        applyTheme(found.theme || 'dots');
+        setBackgroundPhoto(found.bgPhoto || '');
+        renderNote();
+        redrawAll();
+        pushCloudState();
+        showToast('Anı tuvale yüklendi!');
+      }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = 'cift-widget-' + syncState.roomCode.toLowerCase() + '.png';
+      link.href = renderSnapshotDataUrl(900, true);
+      link.click();
+      showToast('Çizim PNG olarak kaydedildi!');
+    });
+
+    // Oda Kodu, Görünüm ve Firebase Modalı
+    function applyRoomChange(newCode) {
+      syncState.roomCode = sanitizeRoomCode(newCode);
+      roomInput.value = syncState.roomCode;
+      syncState.lastUpdatedAt = 0;
+      if (syncState.isCloudConnected && window.AndroidBridge && window.AndroidBridge.saveConfig) {
+        window.AndroidBridge.saveConfig(syncState.firebaseUrl, syncState.roomCode);
+      }
+      updateSyncBadge();
+      if (syncState.isCloudConnected) {
+        strokes.length = 0;
+        redrawAll();
+        pullCloudState();
+        showToast('Oda değiştirildi: ' + syncState.roomCode);
+      } else {
+        loadLocalStrokes();
+        showToast('Oda seçildi: ' + syncState.roomCode);
+      }
+    }
+
+    roomInput.addEventListener('change', () => applyRoomChange(roomInput.value));
+
+    newRoomBtn.addEventListener('click', () => {
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      applyRoomChange('ASK-' + rand);
+    });
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Kopyalandı!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Kopyalandı!'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    copyRoomBtn.addEventListener('click', () => copyTextSafe(syncState.roomCode));
+
+    copyInviteBtn.addEventListener('click', () => {
+      const base = window.location.href.split('?')[0];
+      const inviteUrl = base + '?room=' + encodeURIComponent(syncState.roomCode) + '&db=' + encodeURIComponent(syncState.firebaseUrl);
+      copyTextSafe(inviteUrl);
+    });
+
+    function setViewMode(mode) {
+      const isSingle = mode === 'single';
+      phoneCardB.classList.toggle('hidden', isSingle);
+      phonesGrid.className = isSingle
+        ? 'w-full max-w-md mx-auto grid grid-cols-1 gap-4 items-start'
+        : 'w-full grid grid-cols-1 md:grid-cols-2 gap-4 items-start';
+      viewDualBtn.className = !isSingle
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs transition'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-slate-900 transition';
+      viewSingleBtn.className = isSingle
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-xs transition'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:text-slate-900 transition';
+      setupCanvasSize(canvasA, ctxA);
+      if (!isSingle) setupCanvasSize(canvasB, ctxB);
+      redrawAll();
+    }
+
+    viewDualBtn.addEventListener('click', () => setViewMode('dual'));
+    viewSingleBtn.addEventListener('click', () => setViewMode('single'));
+
+    firebaseModalBtn.addEventListener('click', () => {
+      firebaseUrlInput.value = syncState.firebaseUrl;
+      roomInput.value = syncState.roomCode;
+      firebaseError.classList.add('hidden');
+      firebaseModal.classList.remove('hidden');
+    });
+
+    closeModalBtn.addEventListener('click', () => firebaseModal.classList.add('hidden'));
+    firebaseModal.addEventListener('click', (e) => {
+      if (e.target === firebaseModal) firebaseModal.classList.add('hidden');
+    });
+
+    connectCloudBtn.addEventListener('click', async () => {
+      const url = firebaseUrlInput.value.trim().replace(/\/+$/, '');
+      if (!url.startsWith('https://') || (!url.includes('firebaseio.com') && !url.includes('firebasedatabase.app'))) {
+        firebaseError.textContent = 'Lütfen geçerli bir https://...firebaseio.com veya ...firebasedatabase.app adresi gir.';
+        firebaseError.classList.remove('hidden');
+        return;
+      }
+      firebaseError.classList.add('hidden');
+      connectCloudBtn.disabled = true;
+      connectCloudBtn.textContent = 'Bağlanıyor...';
+      try {
+        const testRes = await fetch(url + '/rooms/' + encodeURIComponent(syncState.roomCode) + '.json');
+        if (!testRes.ok) throw new Error('HTTP ' + testRes.status);
+        syncState.firebaseUrl = url;
+        syncState.isCloudConnected = true;
+        syncState.lastUpdatedAt = 0;
+        if (window.AndroidBridge && window.AndroidBridge.saveConfig) {
+          window.AndroidBridge.saveConfig(url, syncState.roomCode);
+        }
+        saveLocalState();
+        updateSyncBadge();
+        startCloudPolling();
+        await pullCloudState();
+        firebaseModal.classList.add('hidden');
+        showToast('Bulut senkronizasyonu aktif!');
+      } catch (err) {
+        firebaseError.textContent = 'Bağlanılamadı: Firebase kurallarının açık olduğundan ve adresin doğru olduğundan emin ol.';
+        firebaseError.classList.remove('hidden');
+      } finally {
+        connectCloudBtn.disabled = false;
+        connectCloudBtn.textContent = 'Bağlan ve Senkronize Et';
+      }
+    });
+
+    disconnectCloudBtn.addEventListener('click', () => {
+      stopCloudPolling();
+      syncState.isCloudConnected = false;
+      updateSyncBadge();
+      loadLocalStrokes();
+      firebaseModal.classList.add('hidden');
+      showToast('Demo moduna dönüldü');
+    });
+
+    // Başlat
+    function init() {
+      let autoConnectDb = '';
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qRoom = params.get('room');
+        const qDb = params.get('db');
+        const savedRoom = localStorage.getItem('couple_widget_room');
+        const savedDb = localStorage.getItem('couple_widget_db');
+        if (qRoom) syncState.roomCode = sanitizeRoomCode(qRoom);
+        else if (savedRoom) syncState.roomCode = sanitizeRoomCode(savedRoom);
+        if (qDb && qDb.startsWith('https://')) {
+          syncState.firebaseUrl = qDb.replace(/\/+$/, '');
+          autoConnectDb = syncState.firebaseUrl;
+        } else if (savedDb) {
+          syncState.firebaseUrl = savedDb;
+        }
+      } catch (e) {}
+      roomInput.value = syncState.roomCode;
+      setupCanvasSize(canvasA, ctxA);
+      setupCanvasSize(canvasB, ctxB);
+      attachDrawingEvents(canvasA, statusA, statusB, 'Sen');
+      attachDrawingEvents(canvasB, statusB, statusA, 'Sevgilin');
+      updateToolbarStyles();
+      updateSyncBadge();
+      loadLocalStrokes();
+      loadMemories();
+
+      if (window.AndroidBridge) {
+        setViewMode('single');
+        if (syncState.firebaseUrl && syncState.firebaseUrl.startsWith('https://')) {
+          syncState.isCloudConnected = true;
+          updateSyncBadge();
+          startCloudPolling();
+          pullCloudState();
+          window.AndroidBridge.saveConfig(syncState.firebaseUrl, syncState.roomCode);
+        }
+      } else if (autoConnectDb) {
+        syncState.isCloudConnected = true;
+        updateSyncBadge();
+        startCloudPolling();
+        pullCloudState();
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      setupCanvasSize(canvasA, ctxA);
+      setupCanvasSize(canvasB, ctxB);
+      redrawAll();
+    });
+
+    init();
+  </script>
+</body>
+</html>
