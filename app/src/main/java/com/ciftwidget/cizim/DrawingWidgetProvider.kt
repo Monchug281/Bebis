@@ -1,5 +1,6 @@
 package com.ciftwidget.cizim
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -17,6 +18,7 @@ import android.graphics.RectF
 import android.util.Base64
 import android.view.View
 import android.widget.RemoteViews
+import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -29,14 +31,26 @@ class DrawingWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
+        scheduleNextAutoRefresh(context)
         for (appWidgetId in appWidgetIds) {
             updateWidgetAsync(context, appWidgetManager, appWidgetId)
         }
     }
 
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        scheduleNextAutoRefresh(context)
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        cancelAutoRefresh(context)
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (intent.action == ACTION_REFRESH) {
+        if (intent.action == ACTION_REFRESH || intent.action == ACTION_AUTO_REFRESH) {
+            scheduleNextAutoRefresh(context)
             refreshAllWidgets(context)
         }
     }
@@ -47,8 +61,39 @@ class DrawingWidgetProvider : AppWidgetProvider() {
         const val KEY_ROOM_CODE = "room_code"
         const val KEY_MY_ROLE = "my_role"
         const val ACTION_REFRESH = "com.ciftwidget.cizim.ACTION_REFRESH"
+        const val ACTION_AUTO_REFRESH = "com.ciftwidget.cizim.ACTION_AUTO_REFRESH"
 
+        private const val AUTO_REFRESH_INTERVAL_MS = 2 * 60 * 1000L // 2 dakikada bir otomatik güncelleme
         private val executor = Executors.newSingleThreadExecutor()
+
+        private fun getAutoRefreshPendingIntent(context: Context): PendingIntent {
+            val intent = Intent(context, DrawingWidgetProvider::class.java).apply {
+                action = ACTION_AUTO_REFRESH
+            }
+            return PendingIntent.getBroadcast(
+                context,
+                99,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        fun scheduleNextAutoRefresh(context: Context) {
+            try {
+                val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                val triggerAt = System.currentTimeMillis() + AUTO_REFRESH_INTERVAL_MS
+                alarmManager.set(AlarmManager.RTC, triggerAt, getAutoRefreshPendingIntent(context))
+            } catch (_: Exception) {
+            }
+        }
+
+        fun cancelAutoRefresh(context: Context) {
+            try {
+                val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                alarmManager.cancel(getAutoRefreshPendingIntent(context))
+            } catch (_: Exception) {
+            }
+        }
 
         private fun roundBitmapCorners(src: Bitmap, radiusPx: Float): Bitmap {
             val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
@@ -63,6 +108,7 @@ class DrawingWidgetProvider : AppWidgetProvider() {
         }
 
         fun refreshAllWidgets(context: Context) {
+            scheduleNextAutoRefresh(context)
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, DrawingWidgetProvider::class.java))
             for (id in ids) {
@@ -83,6 +129,7 @@ class DrawingWidgetProvider : AppWidgetProvider() {
                 )
                 views.setOnClickPendingIntent(R.id.widgetImage, openPending)
                 views.setOnClickPendingIntent(R.id.widgetEmptyText, openPending)
+                views.setOnClickPendingIntent(R.id.widgetMoodPill, openPending)
 
                 val refreshIntent = Intent(context, DrawingWidgetProvider::class.java).apply {
                     action = ACTION_REFRESH
@@ -103,6 +150,7 @@ class DrawingWidgetProvider : AppWidgetProvider() {
 
                 if (dbUrl.isBlank()) {
                     views.setViewVisibility(R.id.widgetEmptyText, View.VISIBLE)
+                    views.setViewVisibility(R.id.widgetMoodPill, View.GONE)
                     views.setTextViewText(R.id.widgetEmptyText, "♥ Bağlanmak için dokun")
                     manager.updateAppWidget(widgetId, views)
                     return@execute
@@ -110,22 +158,40 @@ class DrawingWidgetProvider : AppWidgetProvider() {
 
                 try {
                     val encodedRoom = URLEncoder.encode(roomCode, "UTF-8")
-                    val endpoint = "$dbUrl/rooms/$encodedRoom/previewBy_$partnerRole.json"
+                    val endpoint = "$dbUrl/rooms/$encodedRoom.json"
                     val conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
-                        connectTimeout = 8000
-                        readTimeout = 8000
+                        connectTimeout = 9000
+                        readTimeout = 9000
                         requestMethod = "GET"
                     }
                     if (conn.responseCode == 200) {
                         val raw = conn.inputStream.bufferedReader().use { it.readText() }.trim()
-                        val cleanBase64 = raw.removeSurrounding("\"")
-                        if (cleanBase64.isNotBlank() && cleanBase64 != "null") {
-                            val bytes = Base64.decode(cleanBase64, Base64.DEFAULT)
-                            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                            if (bitmap != null) {
-                                val rounded = roundBitmapCorners(bitmap, bitmap.width * 0.08f)
-                                views.setImageViewBitmap(R.id.widgetImage, rounded)
-                                views.setViewVisibility(R.id.widgetEmptyText, View.GONE)
+                        if (raw.isNotBlank() && raw != "null") {
+                            val json = JSONObject(raw)
+
+                            // 1. Canlı duygu durumu (her zaman en güncel Firebase verisinden okunur!)
+                            val partnerName = json.optString("name_$partnerRole", if (partnerRole == "p1") "Kişi 1" else "Kişi 2")
+                            val partnerMood = json.optString("mood_$partnerRole", "")
+                            if (partnerMood.isNotBlank()) {
+                                views.setTextViewText(R.id.widgetMoodPill, "$partnerName: $partnerMood")
+                                views.setViewVisibility(R.id.widgetMoodPill, View.VISIBLE)
+                            } else {
+                                views.setViewVisibility(R.id.widgetMoodPill, View.GONE)
+                            }
+
+                            // 2. Karşı tarafın son çizimi / fotoğrafı
+                            val cleanBase64 = json.optString("previewBy_$partnerRole", "").trim()
+                            if (cleanBase64.isNotBlank() && cleanBase64 != "null") {
+                                val bytes = Base64.decode(cleanBase64, Base64.DEFAULT)
+                                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                                if (bitmap != null) {
+                                    val rounded = roundBitmapCorners(bitmap, bitmap.width * 0.08f)
+                                    views.setImageViewBitmap(R.id.widgetImage, rounded)
+                                    views.setViewVisibility(R.id.widgetEmptyText, View.GONE)
+                                }
+                            } else {
+                                views.setViewVisibility(R.id.widgetEmptyText, View.VISIBLE)
+                                views.setTextViewText(R.id.widgetEmptyText, "♥ Sevgilinin çizimi bekleniyor...")
                             }
                         } else {
                             views.setViewVisibility(R.id.widgetEmptyText, View.VISIBLE)

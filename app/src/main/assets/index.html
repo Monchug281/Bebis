@@ -551,19 +551,21 @@
     sendHeartBtn.addEventListener('click', sendHeartbeat);
     sendHeartDockBtn.addEventListener('click', sendHeartbeat);
 
-    // Arka Plan Fotoğrafı Yükleme
-    function setBackgroundPhoto(dataUrl) {
+    // Arka Plan Fotoğrafı Yükleme (yükleme tamamlanınca callback ile buluta gönder)
+    function setBackgroundPhoto(dataUrl, onLoaded) {
       bgPhotoDataUrl = dataUrl || '';
       removePhotoBtn.classList.toggle('hidden', !bgPhotoDataUrl);
       if (!bgPhotoDataUrl) {
         bgPhotoImg = null;
         redrawAll();
+        if (typeof onLoaded === 'function') onLoaded();
         return;
       }
       const img = new Image();
       img.onload = () => {
         bgPhotoImg = img;
         redrawAll();
+        if (typeof onLoaded === 'function') onLoaded();
       };
       img.src = bgPhotoDataUrl;
     }
@@ -585,10 +587,11 @@
           const sw = img.width * scale;
           const sh = img.height * scale;
           tctx.drawImage(img, (size - sw) / 2, (size - sh) / 2, sw, sh);
-          const compressed = tmp.toDataURL('image/jpeg', 0.72);
-          setBackgroundPhoto(compressed);
-          pushCloudState();
-          showToast('📷 Fotoğraf tuvale eklendi!');
+          const compressed = tmp.toDataURL('image/jpeg', 0.75);
+          setBackgroundPhoto(compressed, () => {
+            pushCloudState();
+            showToast('📷 Fotoğraf tuvale eklendi ve gönderildi!');
+          });
         };
         img.src = reader.result;
       };
@@ -678,7 +681,7 @@
       syncState.lastUpdatedAt = now;
       let previewBase64 = '';
       try {
-        const dataUrl = renderSnapshotDataUrl(560, true);
+        const dataUrl = renderSnapshotDataUrl(520, true, true);
         previewBase64 = dataUrl.split(',')[1] || '';
       } catch (e) {}
       const payload = {
@@ -1017,92 +1020,131 @@
       ctx.closePath();
     }
 
-    function renderSnapshotDataUrl(size, includeOverlays) {
+    function renderSnapshotDataUrl(size, includeOverlays, forWidgetPortrait = false) {
       const cfg = THEME_CONFIG[activeTheme] || THEME_CONFIG.dots;
       const exportCanvas = document.createElement('canvas');
-      exportCanvas.width = size;
-      exportCanvas.height = size;
+      const W = size;
+      const H = forWidgetPortrait ? Math.round(size * 1.32) : size;
+      exportCanvas.width = W;
+      exportCanvas.height = H;
       const ectx = exportCanvas.getContext('2d');
 
-      // 1. Zemin rengi ve deseni (tam kare, beyaz boşluksuz)
+      // 1. Zemin rengi ve deseni
       ectx.fillStyle = cfg.bg;
-      ectx.fillRect(0, 0, size, size);
+      ectx.fillRect(0, 0, W, H);
 
-      if (!bgPhotoImg) {
-        if (cfg.type === 'grid') {
-          ectx.strokeStyle = cfg.dot;
-          ectx.lineWidth = Math.max(1, size / 450);
-          const step = Math.round(size / 18);
-          for (let g = step; g < size; g += step) {
-            ectx.beginPath(); ectx.moveTo(g, 0); ectx.lineTo(g, size); ectx.stroke();
-            ectx.beginPath(); ectx.moveTo(0, g); ectx.lineTo(size, g); ectx.stroke();
-          }
-        } else {
-          ectx.fillStyle = cfg.dot;
-          const step = Math.round(size / 20);
-          for (let gx = step; gx < size; gx += step) {
-            for (let gy = step; gy < size; gy += step) {
-              ectx.beginPath();
-              ectx.arc(gx, gy, Math.max(1.5, size / 320), 0, Math.PI * 2);
-              ectx.fill();
-            }
+      if (bgPhotoImg) {
+        // Fotoğrafı tüm widget alanına kırpmadan-orantılı (cover) yay
+        const scale = Math.max(W / bgPhotoImg.width, H / bgPhotoImg.height);
+        const dw = bgPhotoImg.width * scale;
+        const dh = bgPhotoImg.height * scale;
+        ectx.drawImage(bgPhotoImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      } else if (cfg.type === 'grid') {
+        ectx.strokeStyle = cfg.dot;
+        ectx.lineWidth = Math.max(1, W / 450);
+        const step = Math.round(W / 18);
+        for (let gx = step; gx < W; gx += step) {
+          ectx.beginPath(); ectx.moveTo(gx, 0); ectx.lineTo(gx, H); ectx.stroke();
+        }
+        for (let gy = step; gy < H; gy += step) {
+          ectx.beginPath(); ectx.moveTo(0, gy); ectx.lineTo(W, gy); ectx.stroke();
+        }
+      } else {
+        ectx.fillStyle = cfg.dot;
+        const step = Math.round(W / 20);
+        for (let gx = step; gx < W; gx += step) {
+          for (let gy = step; gy < H; gy += step) {
+            ectx.beginPath();
+            ectx.arc(gx, gy, Math.max(1.5, W / 320), 0, Math.PI * 2);
+            ectx.fill();
           }
         }
       }
 
-      // 2. Çizim ve fotoğraf katmanı
-      ectx.drawImage(canvasA, 0, 0, size, size);
+      // 2. Çizim ve çıkartmaları (bgPhotoImg hariç çizgileri de kapsayacak şekilde) merkeze yerleştir
+      const drawY = Math.round((H - W) / 2);
+      if (bgPhotoImg) {
+        // Sadece strokes + stickers'ı fotoğrafın üstüne net çiz (böylece 3:4 portre arka plan fotoğrafı bozulmaz!)
+        for (const item of strokes) {
+          if (item.type === 'sticker') {
+            const fontSize = Math.max(20, Math.round(W * (item.scale || 0.11)));
+            ectx.save();
+            ectx.font = fontSize + 'px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+            ectx.textAlign = 'center';
+            ectx.textBaseline = 'middle';
+            ectx.fillText(item.emoji, item.x * W, drawY + item.y * W);
+            ectx.restore();
+          } else if (item.points && item.points.length > 0 && !item.isEraser) {
+            ectx.save();
+            ectx.lineCap = 'round';
+            ectx.lineJoin = 'round';
+            ectx.globalAlpha = typeof item.opacity === 'number' ? item.opacity : 1;
+            ectx.strokeStyle = item.color;
+            ectx.lineWidth = item.width * (W / Math.max(1, canvasA.getBoundingClientRect().width));
+            ectx.beginPath();
+            if (item.points.length === 1) {
+              const pt = item.points[0];
+              ectx.moveTo(pt.x * W, drawY + pt.y * W);
+              ectx.lineTo((pt.x + 0.0001) * W, drawY + (pt.y + 0.0001) * W);
+            } else {
+              ectx.moveTo(item.points[0].x * W, drawY + item.points[0].y * W);
+              for (let i = 1; i < item.points.length; i++) {
+                ectx.lineTo(item.points[i].x * W, drawY + item.points[i].y * W);
+              }
+            }
+            ectx.stroke();
+            ectx.restore();
+          }
+        }
+      } else {
+        ectx.drawImage(canvasA, 0, drawY, W, W);
+      }
 
       if (includeOverlays) {
-        const pad = Math.round(size * 0.04);
+        const pad = Math.round(W * 0.045);
         const isDark = activeTheme === 'night' || Boolean(bgPhotoImg);
 
-        // 3. Üstte şık yüzen Duygu Durumu hapı (sağ üstte yenile ikonu için yer bırak)
-        const moodText = (partnerNames.p1 || 'Kişi 1') + ': ' + moods.p1 + '  •  ' + (partnerNames.p2 || 'Kişi 2') + ': ' + moods.p2;
-        const moodFontSize = Math.round(size * 0.036);
-        ectx.font = '700 ' + moodFontSize + 'px Inter, -apple-system, sans-serif';
-        const maxPillW = size - pad * 2 - Math.round(size * 0.13);
-        const measuredW = Math.min(maxPillW, ectx.measureText(moodText).width + Math.round(size * 0.065));
-        const pillH = Math.round(size * 0.088);
+        // Sadece PNG indirmede üst duygu durumunu yaz (Android widget'ta canlı native TextView gösterecek!)
+        if (!forWidgetPortrait) {
+          const moodText = (partnerNames.p1 || 'Kişi 1') + ': ' + moods.p1 + '  •  ' + (partnerNames.p2 || 'Kişi 2') + ': ' + moods.p2;
+          ectx.font = '700 ' + Math.round(W * 0.034) + 'px Inter, -apple-system, sans-serif';
+          const pillW = Math.min(W - pad * 2, ectx.measureText(moodText).width + Math.round(W * 0.07));
+          const pillH = Math.round(W * 0.082);
+          ectx.save();
+          drawRoundedRect(ectx, (W - pillW) / 2, pad, pillW, pillH, pillH / 2);
+          ectx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.78)' : 'rgba(255, 255, 255, 0.92)';
+          ectx.fill();
+          ectx.fillStyle = isDark ? '#f8fafc' : '#1e293b';
+          ectx.textAlign = 'center';
+          ectx.textBaseline = 'middle';
+          ectx.fillText(moodText, W / 2, pad + pillH / 2, pillW - Math.round(W * 0.04));
+          ectx.restore();
+        }
 
-        ectx.save();
-        drawRoundedRect(ectx, pad, pad, measuredW, pillH, pillH / 2);
-        ectx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.78)' : 'rgba(255, 255, 255, 0.92)';
-        ectx.fill();
-        ectx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(244, 63, 94, 0.22)';
-        ectx.lineWidth = Math.max(1.5, size / 350);
-        ectx.stroke();
-
-        ectx.fillStyle = isDark ? '#f8fafc' : '#1e293b';
-        ectx.textAlign = 'center';
-        ectx.textBaseline = 'middle';
-        ectx.fillText(moodText, pad + measuredW / 2, pad + pillH / 2, measuredW - Math.round(size * 0.04));
-        ectx.restore();
-
-        // 4. Altta şık yüzen Sevgi Notu kartı
+        // Altta şık yüzen Sevgi Notu kartı
         if (sharedNote.trim()) {
-          const noteH = Math.round(size * 0.125);
-          const noteW = size - pad * 2;
-          const noteY = size - noteH - pad;
+          const noteH = Math.round(W * 0.125);
+          const noteW = W - pad * 2;
+          const noteY = H - noteH - pad;
 
           ectx.save();
-          drawRoundedRect(ectx, pad, noteY, noteW, noteH, Math.round(size * 0.042));
-          ectx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.82)' : 'rgba(255, 241, 242, 0.95)';
+          drawRoundedRect(ectx, pad, noteY, noteW, noteH, Math.round(W * 0.042));
+          ectx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.84)' : 'rgba(255, 241, 242, 0.95)';
           ectx.fill();
-          ectx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(244, 63, 94, 0.28)';
-          ectx.lineWidth = Math.max(1.5, size / 350);
+          ectx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(244, 63, 94, 0.28)';
+          ectx.lineWidth = Math.max(1.5, W / 350);
           ectx.stroke();
 
           ectx.fillStyle = isDark ? '#ffffff' : '#be123c';
-          ectx.font = '700 ' + Math.round(size * 0.044) + 'px Inter, -apple-system, sans-serif';
+          ectx.font = '700 ' + Math.round(W * 0.044) + 'px Inter, -apple-system, sans-serif';
           ectx.textAlign = 'center';
           ectx.textBaseline = 'middle';
-          ectx.fillText(sharedNote.trim(), size / 2, noteY + noteH / 2, noteW - Math.round(size * 0.06));
+          ectx.fillText(sharedNote.trim(), W / 2, noteY + noteH / 2, noteW - Math.round(W * 0.06));
           ectx.restore();
         }
       }
 
-      return exportCanvas.toDataURL('image/png');
+      return exportCanvas.toDataURL('image/jpeg', 0.84);
     }
 
     function renderMemories() {
