@@ -96,7 +96,7 @@ class DrawingWidgetProvider : AppWidgetProvider() {
                     }
                     if (conn.responseCode == 200) {
                         val raw = conn.inputStream.bufferedReader().use { it.readText() }.trim()
-                        val cleanBase64 = raw.removeSurrounding(""")
+                        val cleanBase64 = raw.removeSurrounding("\"")
                         if (cleanBase64.isNotBlank() && cleanBase64 != "null") {
                             val bytes = Base64.decode(cleanBase64, Base64.DEFAULT)
                             val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
