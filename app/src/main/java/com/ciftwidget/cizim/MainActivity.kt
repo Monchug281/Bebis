@@ -1,8 +1,11 @@
 package com.ciftwidget.cizim
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
@@ -11,15 +14,23 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import java.io.File
 import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingCameraUri: Uri? = null
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { _ -> }
 
     private val photoPickerLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -33,9 +44,40 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val cameraCaptureLauncher = registerForActivityResult(
+        ActivityResultContracts.TakePicture()
+    ) { success: Boolean ->
+        val callback = filePathCallback
+        val uri = pendingCameraUri
+        filePathCallback = null
+        pendingCameraUri = null
+        if (success && uri != null) {
+            callback?.onReceiveValue(arrayOf(uri))
+        } else {
+            callback?.onReceiveValue(null)
+        }
+    }
+
+    private fun createTempCameraUri(): Uri {
+        val dir = File(cacheDir, "camera_photos").apply { mkdirs() }
+        dir.listFiles()?.forEach { oldFile ->
+            if (System.currentTimeMillis() - oldFile.lastModified() > 3600_000L) {
+                oldFile.delete()
+            }
+        }
+        val photoFile = File(dir, "capture_${System.currentTimeMillis()}.jpg")
+        return FileProvider.getUriForFile(
+            this,
+            "${packageName}.fileprovider",
+            photoFile
+        )
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        requestNotificationPermissionIfNeeded()
 
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -50,7 +92,20 @@ class MainActivity : AppCompatActivity() {
                 ): Boolean {
                     this@MainActivity.filePathCallback?.onReceiveValue(null)
                     this@MainActivity.filePathCallback = filePathCallback
-                    photoPickerLauncher.launch("image/*")
+
+                    val wantsCamera = fileChooserParams?.isCaptureEnabled == true
+                    if (wantsCamera) {
+                        try {
+                            val uri = createTempCameraUri()
+                            pendingCameraUri = uri
+                            cameraCaptureLauncher.launch(uri)
+                        } catch (_: Exception) {
+                            pendingCameraUri = null
+                            photoPickerLauncher.launch("image/*")
+                        }
+                    } else {
+                        photoPickerLauncher.launch("image/*")
+                    }
                     return true
                 }
             }
@@ -60,6 +115,18 @@ class MainActivity : AppCompatActivity() {
         setContentView(webView)
 
         scheduleWidgetSync()
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
     }
 
     override fun onPause() {

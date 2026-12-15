@@ -36,6 +36,51 @@
       background-image: linear-gradient(to right, #fde68a66 1px, transparent 1px), linear-gradient(to bottom, #fde68a66 1px, transparent 1px);
       background-size: 20px 20px;
     }
+    .theme-forest {
+      background: radial-gradient(circle at 25% 20%, rgba(251, 191, 36, 0.22) 0px, transparent 4px),
+                  radial-gradient(circle at 75% 32%, rgba(253, 224, 71, 0.24) 0px, transparent 5px),
+                  radial-gradient(circle at 40% 78%, rgba(251, 191, 36, 0.2) 0px, transparent 4px),
+                  radial-gradient(circle at 82% 72%, rgba(253, 224, 71, 0.22) 0px, transparent 4px),
+                  linear-gradient(160deg, #0b241d 0%, #13392e 52%, #091d18 100%);
+    }
+    .theme-chalk {
+      background-color: #1e242b;
+      background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 0),
+                        radial-gradient(rgba(255,255,255,0.04) 1px, transparent 0);
+      background-size: 22px 22px;
+      background-position: 0 0, 11px 11px;
+    }
+    .theme-sunset {
+      background: linear-gradient(155deg, #ffedd5 0%, #fecdd3 48%, #ddd6fe 100%);
+    }
+    .theme-lavender {
+      background-color: #f5f3ff;
+      background-image: radial-gradient(#c4b5fd 1.3px, transparent 1.3px),
+                        linear-gradient(160deg, #f5f3ff 0%, #ede9fe 55%, #fce7f3 100%);
+      background-size: 20px 20px, 100% 100%;
+    }
+    .theme-sky {
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 52%, #f8fafc 100%);
+    }
+    .theme-mint {
+      background-color: #ecfdf5;
+      background-image: linear-gradient(to right, rgba(110, 231, 183, 0.35) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(110, 231, 183, 0.35) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .theme-hearts {
+      background-color: #fff5f7;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 24 24'%3E%3Cpath fill='%23fda4af' fill-opacity='0.32' d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E");
+      background-size: 36px 36px;
+    }
+    .theme-starry {
+      background-color: #161032;
+      background-image: radial-gradient(#ffffff 1.2px, transparent 1.2px),
+                        radial-gradient(#fde047 1.4px, transparent 1.4px),
+                        linear-gradient(160deg, #161032 0%, #271a54 55%, #110c29 100%);
+      background-size: 34px 34px, 52px 52px, 100% 100%;
+      background-position: 6px 8px, 22px 28px, 0 0;
+    }
     @keyframes floatHeart {
       0% { transform: translate(-50%, 0) scale(0.7); opacity: 0; }
       20% { opacity: 1; }
@@ -257,8 +302,12 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <label for="cameraInput" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 cursor-pointer transition active:scale-95">
+            <span>📸</span> Fotoğraf Çek
+            <input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-only" />
+          </label>
           <label for="photoInput" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 cursor-pointer transition active:scale-95">
-            <span>📷</span> Fotoğraf Ekle
+            <span>🖼️</span> Galeriden Seç
             <input id="photoInput" type="file" accept="image/*" class="sr-only" />
           </label>
           <button id="removePhotoBtn" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 transition">Fotoğrafı Kaldır</button>
@@ -294,11 +343,19 @@
       <div id="tab-memories" class="dock-panel hidden flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Tuval Teması">
-            <span class="text-xs font-medium text-slate-500">Arka Plan:</span>
-            <button type="button" data-theme="dots" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-900 bg-slate-900 text-white transition">Noktalı</button>
-            <button type="button" data-theme="rose" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-rose-50 transition">Pastel</button>
-            <button type="button" data-theme="grid" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-amber-50 transition">Defter</button>
-            <button type="button" data-theme="night" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-800 hover:text-white transition">Gece</button>
+            <span class="text-xs font-semibold text-slate-600 mr-0.5">Arka Plan:</span>
+            <button type="button" data-theme="dots" class="theme-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-900 bg-slate-900 text-white transition"><span class="w-2.5 h-2.5 rounded-full bg-white border border-slate-300"></span>Noktalı</button>
+            <button type="button" data-theme="rose" class="theme-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-rose-50 transition"><span class="w-2.5 h-2.5 rounded-full bg-rose-200 border border-rose-300"></span>Gül Pasteli</button>
+            <button type="button" data-theme="hearts" class="theme-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-rose-50 transition"><span class="w-2.5 h-2.5 rounded-full bg-pink-400"></span>Aşk Yağmuru</button>
+            <button type="button" data-theme="grid" class="theme-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-amber-50 transition"><span class="w-2.5 h-2.5 rounded-full bg-amber-200 border border-amber-300"></span>Defter</button>
+            <button type="button" data-theme="sunset" class="theme-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-orange-50 transition"><span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-orange-300 to-rose-400"></span>Gün Batımı</button>
+            <button type="button" data-theme="lavender" class="theme-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-violet-50 transition"><span class="w-2.5 h-2.5 rounded-full bg-violet-300"></span>Lavanta</button>
+            <button type="button" data-theme="sky" class="theme-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-sky-50 transition"><span class="w-2.5 h-2.5 rounded-full bg-sky-300"></span>Gökyüzü</button>
+            <button type="button" data-theme="mint" class="theme-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-emerald-50 transition"><span class="w-2.5 h-2.5 rounded-full bg-emerald-300"></span>Adaçayı</button>
+            <button type="button" data-theme="forest" class="theme-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-emerald-900 hover:text-white transition"><span class="w-2.5 h-2.5 rounded-full bg-emerald-900 border border-amber-300"></span>Orman Gecesi</button>
+            <button type="button" data-theme="chalk" class="theme-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-800 hover:text-white transition"><span class="w-2.5 h-2.5 rounded-full bg-slate-700 border border-slate-400"></span>Kara Tahta</button>
+            <button type="button" data-theme="night" class="theme-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-900 hover:text-white transition"><span class="w-2.5 h-2.5 rounded-full bg-slate-900"></span>Gece Yarısı</button>
+            <button type="button" data-theme="starry" class="theme-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-indigo-950 hover:text-white transition"><span class="w-2.5 h-2.5 rounded-full bg-indigo-950 border border-yellow-300"></span>Galaksi</button>
           </div>
 
           <button id="saveMemoryBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-xs transition active:scale-95">
@@ -387,12 +444,21 @@
     let bgPhotoImg = null;
     let lastHeartAt = 0;
     let lastHeartName = '';
+    let lastIncomingHeartAt = 0;
 
     const THEME_CONFIG = {
-      dots: { cls: 'theme-dots', bg: '#ffffff', dot: '#e2e8f0', type: 'dots', noteBg: '#fff1f2', noteColor: '#be123c' },
-      rose: { cls: 'theme-rose', bg: '#fff1f2', dot: '#fecdd3', type: 'dots', noteBg: '#ffe4e6', noteColor: '#9f1239' },
-      grid: { cls: 'theme-grid', bg: '#fffbeb', dot: '#fde68a', type: 'grid', noteBg: '#fef3c7', noteColor: '#92400e' },
-      night: { cls: 'theme-night', bg: '#0f172a', dot: '#334155', type: 'dots', noteBg: '#1e293b', noteColor: '#f8fafc' }
+      dots:     { cls: 'theme-dots',     bg: '#ffffff', dot: '#e2e8f0', type: 'dots',     isDark: false },
+      rose:     { cls: 'theme-rose',     bg: '#fff1f2', dot: '#fecdd3', type: 'dots',     isDark: false },
+      hearts:   { cls: 'theme-hearts',   bg: '#fff5f7', dot: '#fda4af', type: 'hearts',   isDark: false },
+      grid:     { cls: 'theme-grid',     bg: '#fffbeb', dot: '#fde68a', type: 'grid',     isDark: false },
+      sunset:   { cls: 'theme-sunset',   bg: '#fecdd3', grad: ['#ffedd5', '#fecdd3', '#ddd6fe'], type: 'gradient', isDark: false },
+      lavender: { cls: 'theme-lavender', bg: '#f5f3ff', grad: ['#f5f3ff', '#ede9fe', '#fce7f3'], dot: '#c4b5fd', type: 'lavender', isDark: false },
+      sky:      { cls: 'theme-sky',      bg: '#e0f2fe', grad: ['#bae6fd', '#e0f2fe', '#f8fafc'], type: 'gradient', isDark: false },
+      mint:     { cls: 'theme-mint',     bg: '#ecfdf5', dot: '#6ee7b7', type: 'grid',     isDark: false },
+      forest:   { cls: 'theme-forest',   bg: '#13392e', grad: ['#0b241d', '#13392e', '#091d18'], dot: '#fbbf24', type: 'forest', isDark: true },
+      chalk:    { cls: 'theme-chalk',    bg: '#1e242b', dot: 'rgba(255,255,255,0.08)', type: 'dots', isDark: true },
+      night:    { cls: 'theme-night',    bg: '#0f172a', dot: '#334155', type: 'dots',     isDark: true },
+      starry:   { cls: 'theme-starry',   bg: '#161032', grad: ['#161032', '#271a54', '#110c29'], dot: '#fde047', type: 'starry', isDark: true }
     };
 
     const canvasA = document.getElementById('canvasA');
@@ -446,6 +512,7 @@
     const moodBadgePartnerA = document.getElementById('moodBadgePartnerA');
     const moodBadgeMeB = document.getElementById('moodBadgeMeB');
     const moodBadgePartnerB = document.getElementById('moodBadgePartnerB');
+    const cameraInput = document.getElementById('cameraInput');
     const photoInput = document.getElementById('photoInput');
     const removePhotoBtn = document.getElementById('removePhotoBtn');
     const sendHeartBtn = document.getElementById('sendHeartBtn');
@@ -544,14 +611,14 @@
       lastHeartAt = Date.now();
       lastHeartName = partnerNames[myRole] || (myRole === 'p1' ? 'Kişi 1' : 'Kişi 2');
       triggerHeartAnimation(lastHeartAt, lastHeartName);
-      showToast('💓 "' + lastHeartName + '" kalbi gönderildi!');
+      showToast('💓 "' + lastHeartName + '" kalbi gönderildi! Sevgiline bildirim ve widget rozeti gidiyor ✨');
       pushCloudState();
     }
 
     sendHeartBtn.addEventListener('click', sendHeartbeat);
     sendHeartDockBtn.addEventListener('click', sendHeartbeat);
 
-    // Arka Plan Fotoğrafı Yükleme (yükleme tamamlanınca callback ile buluta gönder)
+    // Arka Plan Fotoğrafı Yükleme (kamera veya galeri — yükleme tamamlanınca buluta gönder)
     function setBackgroundPhoto(dataUrl, onLoaded) {
       bgPhotoDataUrl = dataUrl || '';
       removePhotoBtn.classList.toggle('hidden', !bgPhotoDataUrl);
@@ -570,15 +637,14 @@
       img.src = bgPhotoDataUrl;
     }
 
-    photoInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
+    function handleImageFile(file, sourceLabel) {
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          // Hafif kare önizleme (480x480) — bulut senkronunda hızlı olsun
-          const size = 480;
+          // 560x560 net ve hızlı JPEG önizleme (orantılı merkez kırpma)
+          const size = 560;
           const tmp = document.createElement('canvas');
           tmp.width = size;
           tmp.height = size;
@@ -587,15 +653,28 @@
           const sw = img.width * scale;
           const sh = img.height * scale;
           tctx.drawImage(img, (size - sw) / 2, (size - sh) / 2, sw, sh);
-          const compressed = tmp.toDataURL('image/jpeg', 0.75);
+          const compressed = tmp.toDataURL('image/jpeg', 0.78);
           setBackgroundPhoto(compressed, () => {
             pushCloudState();
-            showToast('📷 Fotoğraf tuvale eklendi ve gönderildi!');
+            showToast(sourceLabel + ' tuvale eklendi ve sevgiline gönderildi!');
           });
         };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    if (cameraInput) {
+      cameraInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        handleImageFile(file, '📸 Çekilen fotoğraf');
+        cameraInput.value = '';
+      });
+    }
+
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      handleImageFile(file, '🖼️ Fotoğraf');
       photoInput.value = '';
     });
 
@@ -695,6 +774,7 @@
       if (lastHeartAt > 0) {
         payload.lastHeartAt = lastHeartAt;
         payload.lastHeartName = lastHeartName;
+        payload['heartBy_' + myRole] = { at: lastHeartAt, name: lastHeartName };
       }
       try {
         await fetch(getCloudEndpoint(), {
@@ -726,10 +806,21 @@
           if (typeof data['mood_' + otherRole] === 'string' && data['mood_' + otherRole].trim()) {
             moods[otherRole] = data['mood_' + otherRole].trim();
           }
-          if (typeof data.lastHeartAt === 'number' && data.lastHeartAt > lastHeartAt) {
-            lastHeartAt = data.lastHeartAt;
-            lastHeartName = typeof data.lastHeartName === 'string' ? data.lastHeartName : '';
-            triggerHeartAnimation(lastHeartAt, lastHeartName);
+          const incomingObj = data['heartBy_' + otherRole];
+          let incomingAt = 0;
+          let incomingName = partnerNames[otherRole] || '';
+          if (incomingObj && typeof incomingObj.at === 'number') {
+            incomingAt = incomingObj.at;
+            if (typeof incomingObj.name === 'string' && incomingObj.name.trim()) {
+              incomingName = incomingObj.name.trim();
+            }
+          } else if (typeof data.lastHeartAt === 'number' && data.lastHeartName !== partnerNames[myRole]) {
+            incomingAt = data.lastHeartAt;
+            incomingName = typeof data.lastHeartName === 'string' ? data.lastHeartName : incomingName;
+          }
+          if (incomingAt > lastIncomingHeartAt) {
+            lastIncomingHeartAt = incomingAt;
+            triggerHeartAnimation(incomingAt, incomingName);
           }
           renderMoods();
           statusA.textContent = 'Sevgilinin widgetına gönderildi';
@@ -837,15 +928,15 @@
       activeTheme = THEME_CONFIG[themeKey] ? themeKey : 'dots';
       const cfg = THEME_CONFIG[activeTheme];
       const baseClasses = 'relative w-full aspect-square rounded-2xl border overflow-hidden transition-colors ';
-      const borderCls = activeTheme === 'night' ? 'border-slate-700 ' : 'border-slate-200 ';
+      const borderCls = cfg.isDark ? 'border-slate-700 ' : 'border-slate-200 ';
       canvasWrapA.className = baseClasses + borderCls + cfg.cls;
       canvasWrapB.className = baseClasses + borderCls + cfg.cls;
 
       themeBtns.forEach((btn) => {
         const isSelected = btn.dataset.theme === activeTheme;
         btn.className = isSelected
-          ? 'theme-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-900 bg-slate-900 text-white transition'
-          : 'theme-btn px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition';
+          ? 'theme-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-900 bg-slate-900 text-white transition shadow-xs'
+          : 'theme-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition';
       });
     }
 
@@ -1029,7 +1120,7 @@
       exportCanvas.height = H;
       const ectx = exportCanvas.getContext('2d');
 
-      // 1. Zemin rengi ve deseni
+      // 1. Zemin rengi, gradyanı ve deseni (12 temanın tamamı widget'ta birebir çıkar!)
       ectx.fillStyle = cfg.bg;
       ectx.fillRect(0, 0, W, H);
 
@@ -1039,24 +1130,73 @@
         const dw = bgPhotoImg.width * scale;
         const dh = bgPhotoImg.height * scale;
         ectx.drawImage(bgPhotoImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
-      } else if (cfg.type === 'grid') {
-        ectx.strokeStyle = cfg.dot;
-        ectx.lineWidth = Math.max(1, W / 450);
-        const step = Math.round(W / 18);
-        for (let gx = step; gx < W; gx += step) {
-          ectx.beginPath(); ectx.moveTo(gx, 0); ectx.lineTo(gx, H); ectx.stroke();
-        }
-        for (let gy = step; gy < H; gy += step) {
-          ectx.beginPath(); ectx.moveTo(0, gy); ectx.lineTo(W, gy); ectx.stroke();
-        }
       } else {
-        ectx.fillStyle = cfg.dot;
-        const step = Math.round(W / 20);
-        for (let gx = step; gx < W; gx += step) {
+        if (Array.isArray(cfg.grad)) {
+          const g = ectx.createLinearGradient(0, 0, W * 0.4, H);
+          g.addColorStop(0, cfg.grad[0]);
+          g.addColorStop(0.5, cfg.grad[1]);
+          g.addColorStop(1, cfg.grad[2]);
+          ectx.fillStyle = g;
+          ectx.fillRect(0, 0, W, H);
+        }
+
+        if (cfg.type === 'grid') {
+          ectx.strokeStyle = cfg.dot;
+          ectx.lineWidth = Math.max(1, W / 450);
+          const step = Math.round(W / 18);
+          for (let gx = step; gx < W; gx += step) {
+            ectx.beginPath(); ectx.moveTo(gx, 0); ectx.lineTo(gx, H); ectx.stroke();
+          }
           for (let gy = step; gy < H; gy += step) {
+            ectx.beginPath(); ectx.moveTo(0, gy); ectx.lineTo(W, gy); ectx.stroke();
+          }
+        } else if (cfg.type === 'hearts') {
+          ectx.save();
+          ectx.fillStyle = 'rgba(244, 63, 94, 0.16)';
+          ectx.font = Math.round(W * 0.042) + 'px sans-serif';
+          ectx.textAlign = 'center';
+          ectx.textBaseline = 'middle';
+          const step = Math.round(W / 7);
+          for (let gx = step / 2; gx < W; gx += step) {
+            for (let gy = step / 2; gy < H; gy += step) {
+              ectx.fillText('♥', gx, gy);
+            }
+          }
+          ectx.restore();
+        } else if (cfg.type === 'forest') {
+          const fireflies = [
+            [0.2, 0.18, 5], [0.78, 0.28, 6], [0.35, 0.65, 5],
+            [0.82, 0.74, 5], [0.18, 0.82, 4], [0.62, 0.48, 4]
+          ];
+          fireflies.forEach(([fx, fy, fr]) => {
+            const rg = ectx.createRadialGradient(W * fx, H * fy, 0, W * fx, H * fy, W * 0.045);
+            rg.addColorStop(0, 'rgba(253, 224, 71, 0.45)');
+            rg.addColorStop(1, 'rgba(253, 224, 71, 0)');
+            ectx.fillStyle = rg;
             ectx.beginPath();
-            ectx.arc(gx, gy, Math.max(1.5, W / 320), 0, Math.PI * 2);
+            ectx.arc(W * fx, H * fy, W * 0.045, 0, Math.PI * 2);
             ectx.fill();
+          });
+        } else if (cfg.type === 'starry') {
+          const step = Math.round(W / 10);
+          for (let gx = step / 2; gx < W; gx += step) {
+            for (let gy = step / 2; gy < H; gy += step) {
+              const isGold = ((gx + gy) % 3 === 0);
+              ectx.fillStyle = isGold ? 'rgba(253, 224, 71, 0.55)' : 'rgba(255, 255, 255, 0.35)';
+              ectx.beginPath();
+              ectx.arc(gx, gy, isGold ? Math.max(2, W / 240) : Math.max(1.3, W / 340), 0, Math.PI * 2);
+              ectx.fill();
+            }
+          }
+        } else if (cfg.dot) {
+          ectx.fillStyle = cfg.dot;
+          const step = Math.round(W / 20);
+          for (let gx = step; gx < W; gx += step) {
+            for (let gy = step; gy < H; gy += step) {
+              ectx.beginPath();
+              ectx.arc(gx, gy, Math.max(1.5, W / 320), 0, Math.PI * 2);
+              ectx.fill();
+            }
           }
         }
       }
@@ -1102,7 +1242,7 @@
 
       if (includeOverlays) {
         const pad = Math.round(W * 0.045);
-        const isDark = activeTheme === 'night' || Boolean(bgPhotoImg);
+        const isDark = Boolean(cfg.isDark) || Boolean(bgPhotoImg);
 
         // Sadece PNG indirmede üst duygu durumunu yaz (Android widget'ta canlı native TextView gösterecek!)
         if (!forWidgetPortrait) {
