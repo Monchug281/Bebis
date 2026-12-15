@@ -18,42 +18,42 @@
     }
     .theme-dots {
       background-color: #ffffff;
-      background-image: radial-gradient(#e2e8f0 1.25px, transparent 1.25px);
+      background-image: radial-gradient(#cbd5e1 1.3px, transparent 1.3px);
       background-size: 18px 18px;
     }
     .theme-rose {
-      background-color: #fff1f2;
-      background-image: radial-gradient(#fecdd3 1.25px, transparent 1.25px);
-      background-size: 18px 18px;
+      background: linear-gradient(155deg, #fff1f2 0%, #ffe4e6 55%, #fecdd3 100%);
     }
     .theme-night {
-      background-color: #0f172a;
-      background-image: radial-gradient(#334155 1.15px, transparent 1.15px);
-      background-size: 20px 20px;
+      background: linear-gradient(165deg, #090d1f 0%, #111827 50%, #1e1b4b 100%);
+      background-image:
+        radial-gradient(1.5px 1.5px at 20% 25%, rgba(255,255,255,0.85), transparent),
+        radial-gradient(1px 1px at 72% 18%, rgba(254,240,138,0.9), transparent),
+        radial-gradient(1.5px 1.5px at 45% 65%, rgba(255,255,255,0.7), transparent),
+        radial-gradient(1px 1px at 84% 74%, rgba(199,210,254,0.85), transparent),
+        linear-gradient(165deg, #090d1f 0%, #111827 50%, #1e1b4b 100%);
     }
     .theme-grid {
       background-color: #fffbeb;
-      background-image: linear-gradient(to right, #fde68a66 1px, transparent 1px), linear-gradient(to bottom, #fde68a66 1px, transparent 1px);
-      background-size: 20px 20px;
+      background-image:
+        linear-gradient(to right, transparent 36px, rgba(244,63,94,0.28) 36px, rgba(244,63,94,0.28) 37.5px, transparent 37.5px),
+        linear-gradient(to right, rgba(245,158,11,0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(245,158,11,0.14) 1px, transparent 1px);
+      background-size: 100% 100%, 20px 20px, 20px 20px;
     }
     .theme-lavender {
-      background-color: #f5f3ff;
-      background-image: radial-gradient(#ddd6fe 1.35px, transparent 1.35px);
-      background-size: 18px 18px;
+      background: linear-gradient(150deg, #faf5ff 0%, #ede9fe 52%, #e0e7ff 100%);
     }
     .theme-mint {
-      background-color: #ecfdf5;
-      background-image: radial-gradient(#a7f3d0 1.35px, transparent 1.35px);
-      background-size: 18px 18px;
+      background: linear-gradient(150deg, #ecfdf5 0%, #d1fae5 52%, #cffafe 100%);
     }
     .theme-sunset {
-      background: linear-gradient(145deg, #fff1f2 0%, #ffedd5 55%, #fef3c7 100%);
+      background: linear-gradient(150deg, #ffe4e6 0%, #fed7aa 50%, #fde68a 100%);
     }
     .theme-hearts {
-      background-color: #fff8f9;
-      background-image: radial-gradient(#fda4af 1.4px, transparent 1.4px), radial-gradient(#fecdd3 1.4px, transparent 1.4px);
-      background-size: 24px 24px;
-      background-position: 0 0, 12px 12px;
+      background-color: #fff5f7;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath fill='%23fda4af' fill-opacity='0.48' d='M18 27.5l-1.2-1.1C12.2 22.3 9.2 19.6 9.2 16.2c0-2.7 2.1-4.8 4.8-4.8 1.5 0 3 .7 4 1.9 1-1.2 2.5-1.9 4-1.9 2.7 0 4.8 2.1 4.8 4.8 0 3.4-3 6.1-7.6 10.2L18 27.5z'/%3E%3C/svg%3E");
+      background-size: 36px 36px;
     }
     @keyframes floatHeart {
       0% { transform: translate(-50%, 0) scale(0.7); opacity: 0; }
@@ -418,14 +418,14 @@
     let myLastHeartAt = 0;
 
     const THEME_CONFIG = {
-      dots: { cls: 'theme-dots', bg: '#ffffff', dot: '#e2e8f0', type: 'dots', noteBg: '#fff1f2', noteColor: '#be123c' },
-      rose: { cls: 'theme-rose', bg: '#fff1f2', dot: '#fecdd3', type: 'dots', noteBg: '#ffe4e6', noteColor: '#9f1239' },
-      grid: { cls: 'theme-grid', bg: '#fffbeb', dot: '#fde68a', type: 'grid', noteBg: '#fef3c7', noteColor: '#92400e' },
-      night: { cls: 'theme-night', bg: '#0f172a', dot: '#334155', type: 'dots', noteBg: '#1e293b', noteColor: '#f8fafc' },
-      lavender: { cls: 'theme-lavender', bg: '#f5f3ff', dot: '#ddd6fe', type: 'dots', noteBg: '#ede9fe', noteColor: '#6d28d9' },
-      mint: { cls: 'theme-mint', bg: '#ecfdf5', dot: '#a7f3d0', type: 'dots', noteBg: '#d1fae5', noteColor: '#047857' },
-      sunset: { cls: 'theme-sunset', bg: '#ffedd5', dot: '#fed7aa', type: 'gradient', bgEnd: '#fef3c7', noteBg: '#ffedd5', noteColor: '#c2410c' },
-      hearts: { cls: 'theme-hearts', bg: '#fff8f9', dot: '#fda4af', type: 'dots', noteBg: '#ffe4e6', noteColor: '#be123c' }
+      dots: { cls: 'theme-dots', bg: '#ffffff', dot: '#cbd5e1', type: 'dots', noteBg: '#fff1f2', noteColor: '#be123c' },
+      rose: { cls: 'theme-rose', bg: '#fff1f2', bgMid: '#ffe4e6', bgEnd: '#fecdd3', type: 'gradient', noteBg: '#ffe4e6', noteColor: '#9f1239' },
+      grid: { cls: 'theme-grid', bg: '#fffbeb', dot: 'rgba(245,158,11,0.18)', type: 'grid', noteBg: '#fef3c7', noteColor: '#92400e' },
+      night: { cls: 'theme-night', bg: '#090d1f', bgMid: '#111827', bgEnd: '#1e1b4b', type: 'stars', noteBg: '#1e293b', noteColor: '#f8fafc' },
+      lavender: { cls: 'theme-lavender', bg: '#faf5ff', bgMid: '#ede9fe', bgEnd: '#e0e7ff', type: 'gradient', noteBg: '#ede9fe', noteColor: '#6d28d9' },
+      mint: { cls: 'theme-mint', bg: '#ecfdf5', bgMid: '#d1fae5', bgEnd: '#cffafe', type: 'gradient', noteBg: '#d1fae5', noteColor: '#047857' },
+      sunset: { cls: 'theme-sunset', bg: '#ffe4e6', bgMid: '#fed7aa', bgEnd: '#fde68a', type: 'gradient', noteBg: '#ffedd5', noteColor: '#c2410c' },
+      hearts: { cls: 'theme-hearts', bg: '#fff5f7', dot: '#fda4af', type: 'hearts', noteBg: '#ffe4e6', noteColor: '#be123c' }
     };
 
     const canvasA = document.getElementById('canvasA');
@@ -1042,10 +1042,15 @@
       updateUIState();
     }
 
-    // 3. Anı Galerisi ve PNG Çıktı
+    // 3. Bulut Destekli Anı Galerisi ve PNG Çıktı
+    function getMemoriesEndpoint() {
+      const base = syncState.firebaseUrl.replace(/\/+$/, '');
+      return base + '/rooms/' + encodeURIComponent(syncState.roomCode) + '/memories.json';
+    }
+
     function loadMemories() {
       try {
-        const raw = localStorage.getItem('couple_widget_memories');
+        const raw = localStorage.getItem('couple_widget_memories_' + syncState.roomCode) || localStorage.getItem('couple_widget_memories');
         memories = raw ? JSON.parse(raw) : [];
         if (!Array.isArray(memories)) memories = [];
       } catch (e) {
@@ -1056,7 +1061,33 @@
 
     function saveMemoriesToStorage() {
       try {
-        localStorage.setItem('couple_widget_memories', JSON.stringify(memories));
+        localStorage.setItem('couple_widget_memories_' + syncState.roomCode, JSON.stringify(memories));
+      } catch (e) {}
+    }
+
+    async function pushMemoriesToCloud() {
+      saveMemoriesToStorage();
+      if (!syncState.isCloudConnected) return;
+      try {
+        await fetch(getMemoriesEndpoint(), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(memories)
+        });
+      } catch (e) {}
+    }
+
+    async function pullMemoriesFromCloud() {
+      if (!syncState.isCloudConnected) return;
+      try {
+        const res = await fetch(getMemoriesEndpoint());
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          memories = data;
+          saveMemoriesToStorage();
+          renderMemories();
+        }
       } catch (e) {}
     }
 
@@ -1084,11 +1115,11 @@
       const ectx = exportCanvas.getContext('2d');
 
       // 1. Zemin rengi ve deseni
-      if (cfg.type === 'gradient') {
+      if (cfg.type === 'gradient' || cfg.type === 'stars') {
         const grad = ectx.createLinearGradient(0, 0, W, H);
-        grad.addColorStop(0, '#fff1f2');
-        grad.addColorStop(0.55, cfg.bg);
-        grad.addColorStop(1, cfg.bgEnd || '#fef3c7');
+        grad.addColorStop(0, cfg.bg);
+        grad.addColorStop(0.55, cfg.bgMid || cfg.bg);
+        grad.addColorStop(1, cfg.bgEnd || cfg.bg);
         ectx.fillStyle = grad;
       } else {
         ectx.fillStyle = cfg.bg;
@@ -1096,11 +1127,40 @@
       ectx.fillRect(0, 0, W, H);
 
       if (bgPhotoImg) {
-        // Fotoğrafı tüm widget alanına kırpmadan-orantılı (cover) yay
         const scale = Math.max(W / bgPhotoImg.width, H / bgPhotoImg.height);
         const dw = bgPhotoImg.width * scale;
         const dh = bgPhotoImg.height * scale;
         ectx.drawImage(bgPhotoImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      } else if (cfg.type === 'stars') {
+        const starSpots = [
+          [0.12, 0.14, 2.2, '#ffffff'], [0.28, 0.08, 1.5, '#fef08a'], [0.46, 0.19, 1.8, '#ffffff'],
+          [0.72, 0.12, 2.4, '#c7d2fe'], [0.88, 0.22, 1.6, '#ffffff'], [0.18, 0.38, 1.4, '#fef08a'],
+          [0.64, 0.34, 1.8, '#ffffff'], [0.82, 0.45, 2.1, '#fde68a'], [0.35, 0.56, 1.6, '#c7d2fe'],
+          [0.14, 0.72, 2.0, '#ffffff'], [0.54, 0.78, 1.7, '#fef08a'], [0.78, 0.86, 2.2, '#ffffff'],
+          [0.24, 0.88, 1.5, '#c7d2fe'], [0.91, 0.68, 1.5, '#ffffff'], [0.42, 0.41, 1.3, '#ffffff']
+        ];
+        for (const [sx, sy, sr, sc] of starSpots) {
+          ectx.fillStyle = sc;
+          ectx.beginPath();
+          ectx.arc(sx * W, sy * H, sr * (W / 400), 0, Math.PI * 2);
+          ectx.fill();
+        }
+      } else if (cfg.type === 'hearts') {
+        const step = Math.round(W / 8.5);
+        ectx.save();
+        ectx.fillStyle = 'rgba(251, 113, 133, 0.36)';
+        ectx.font = Math.round(step * 0.48) + 'px sans-serif';
+        ectx.textAlign = 'center';
+        ectx.textBaseline = 'middle';
+        let row = 0;
+        for (let gy = step * 0.5; gy < H; gy += step) {
+          const offset = (row % 2 === 1) ? step * 0.5 : 0;
+          for (let gx = step * 0.5 - offset; gx < W + step; gx += step) {
+            ectx.fillText('♥', gx, gy);
+          }
+          row++;
+        }
+        ectx.restore();
       } else if (cfg.type === 'gradient') {
         // Gradyan zaten çizildi
       } else if (cfg.type === 'grid') {
@@ -1113,6 +1173,11 @@
         for (let gy = step; gy < H; gy += step) {
           ectx.beginPath(); ectx.moveTo(0, gy); ectx.lineTo(W, gy); ectx.stroke();
         }
+        // Defter sol kırmızı kenar çizgisi
+        ectx.strokeStyle = 'rgba(244, 63, 94, 0.32)';
+        ectx.lineWidth = Math.max(1.5, W / 300);
+        const marginX = Math.round(W * 0.11);
+        ectx.beginPath(); ectx.moveTo(marginX, 0); ectx.lineTo(marginX, H); ectx.stroke();
       } else {
         ectx.fillStyle = cfg.dot;
         const step = Math.round(W / 20);
@@ -1444,13 +1509,14 @@
         theme: activeTheme,
         bgPhoto: bgPhotoDataUrl,
         strokes: JSON.parse(JSON.stringify(strokes)),
-        thumb: renderSnapshotDataUrl(300, false)
+        thumb: renderSnapshotDataUrl(180, false)
       };
       memories.unshift(item);
       if (memories.length > 12) memories.pop();
       saveMemoriesToStorage();
       renderMemories();
-      showToast('Anı galerisine kaydedildi!');
+      pushMemoriesToCloud();
+      showToast('Anı buluta kaydedildi!');
     });
 
     memoriesGrid.addEventListener('click', (e) => {
@@ -1460,6 +1526,7 @@
         memories = memories.filter((m) => m.id !== id);
         saveMemoriesToStorage();
         renderMemories();
+        pushMemoriesToCloud();
         showToast('Anı silindi');
         return;
       }
@@ -1501,6 +1568,7 @@
         strokes.length = 0;
         redrawAll();
         pullCloudState();
+        pullMemoriesFromCloud();
         showToast('Oda değiştirildi: ' + syncState.roomCode);
       } else {
         loadLocalStrokes();
@@ -1597,6 +1665,7 @@
         updateSyncBadge();
         startCloudPolling();
         await pullCloudState();
+        await pullMemoriesFromCloud();
         firebaseModal.classList.add('hidden');
         showToast('Bulut senkronizasyonu aktif!');
       } catch (err) {
@@ -1652,6 +1721,7 @@
           updateSyncBadge();
           startCloudPolling();
           pullCloudState();
+          pullMemoriesFromCloud();
           window.AndroidBridge.saveConfig(syncState.firebaseUrl, syncState.roomCode, myRole);
         }
       } else if (autoConnectDb) {
@@ -1659,6 +1729,7 @@
         updateSyncBadge();
         startCloudPolling();
         pullCloudState();
+        pullMemoriesFromCloud();
       }
     }
 

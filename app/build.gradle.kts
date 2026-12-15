@@ -11,11 +11,23 @@ android {
         applicationId = "com.ciftwidget.cizim"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
+    }
+
+    signingConfigs {
+        create("fixedDebug") {
+            storeFile = file("ciftwidget.keystore")
+            storePassword = "ciftwidget2026"
+            keyAlias = "ciftwidget"
+            keyPassword = "ciftwidget2026"
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("fixedDebug")
+        }
         release {
             isMinifyEnabled = false
         }
