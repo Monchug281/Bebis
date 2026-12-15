@@ -32,7 +32,7 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { _ -> }
 
-    private val photoPickerLauncher = registerForActivityResult(
+    private val galleryPickerLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         val callback = filePathCallback
@@ -58,21 +58,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun createTempCameraUri(): Uri {
-        val dir = File(cacheDir, "camera_photos").apply { mkdirs() }
-        dir.listFiles()?.forEach { oldFile ->
-            if (System.currentTimeMillis() - oldFile.lastModified() > 3600_000L) {
-                oldFile.delete()
-            }
-        }
-        val photoFile = File(dir, "capture_${System.currentTimeMillis()}.jpg")
-        return FileProvider.getUriForFile(
-            this,
-            "${packageName}.fileprovider",
-            photoFile
-        )
-    }
-
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -93,18 +78,17 @@ class MainActivity : AppCompatActivity() {
                     this@MainActivity.filePathCallback?.onReceiveValue(null)
                     this@MainActivity.filePathCallback = filePathCallback
 
-                    val wantsCamera = fileChooserParams?.isCaptureEnabled == true
-                    if (wantsCamera) {
-                        try {
-                            val uri = createTempCameraUri()
-                            pendingCameraUri = uri
-                            cameraCaptureLauncher.launch(uri)
-                        } catch (_: Exception) {
-                            pendingCameraUri = null
-                            photoPickerLauncher.launch("image/*")
-                        }
+                    if (fileChooserParams?.isCaptureEnabled == true) {
+                        val photoFile = File(cacheDir, "cam_${System.currentTimeMillis()}.jpg")
+                        val uri = FileProvider.getUriForFile(
+                            this@MainActivity,
+                            "${packageName}.fileprovider",
+                            photoFile
+                        )
+                        pendingCameraUri = uri
+                        cameraCaptureLauncher.launch(uri)
                     } else {
-                        photoPickerLauncher.launch("image/*")
+                        galleryPickerLauncher.launch("image/*")
                     }
                     return true
                 }
