@@ -23,7 +23,47 @@
         android:textSize="14sp"
         android:textStyle="bold" />
 
-    <!-- Üst Şerit: Canlı Duygu Durumları + Yenile İkonu + Seni Düşündü Rozeti -->
+    <!-- Hediye Paketi Gizlilik Kapağı: Tıklayana kadar fotoğraf/çizim gizli kalır! -->
+    <LinearLayout
+        android:id="@+id/widgetGiftOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/widget_gift_bg"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="🎁"
+            android:textSize="44sp" />
+
+        <TextView
+            android:id="@+id/widgetGiftTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="Sürprizin Var!"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widgetGiftSubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:text="Açmak için dokun"
+            android:textColor="#FDA4AF"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Üst Şerit: Canlı Duygu Durumları + Gizle/Aç (🔒) + Yenile (↻) + Seni Düşündü -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -44,12 +84,12 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="5dp"
                 android:background="@drawable/widget_mood_bg"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
+                android:paddingStart="9dp"
+                android:paddingEnd="9dp"
                 android:paddingTop="5dp"
                 android:paddingBottom="5dp"
                 android:text="🥰 Modlar yükleniyor..."
@@ -59,14 +99,25 @@
                 android:visibility="gone" />
 
             <TextView
+                android:id="@+id/widgetLockBtn"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/widget_refresh_bg"
+                android:gravity="center"
+                android:text="🔒"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+
+            <TextView
                 android:id="@+id/widgetRefreshBtn"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
                 android:background="@drawable/widget_refresh_bg"
                 android:gravity="center"
                 android:text="↻"
                 android:textColor="#FFFFFF"
-                android:textSize="15sp"
+                android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>
 

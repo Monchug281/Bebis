@@ -48,6 +48,7 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.ciftwidget.cizim.ACTION_REFRESH" />
                 <action android:name="com.ciftwidget.cizim.ACTION_AUTO_REFRESH" />
+                <action android:name="com.ciftwidget.cizim.ACTION_TOGGLE_LOCK" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

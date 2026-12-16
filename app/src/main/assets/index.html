@@ -150,7 +150,7 @@
 
           <!-- Çizim Tuvali -->
           <div id="canvasWrapA" class="relative w-full aspect-square rounded-2xl border border-slate-200 overflow-hidden theme-dots transition-colors">
-            <canvas id="canvasA" class="w-full h-full block"></canvas>
+            <canvas id="canvasA" class="w-full h-full block origin-top-left"></canvas>
             <div id="hintA" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-slate-400 select-none transition-opacity duration-300">
               <span class="text-2xl mb-1">🎨</span>
               <span class="text-xs font-medium">Çiz, çıkartma koy veya fotoğraf ekle</span>
@@ -158,8 +158,34 @@
             <div id="heartBadgeA" class="hidden pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-rose-500/90 text-white text-[10px] font-semibold shadow-sm whitespace-nowrap"></div>
           </div>
 
-          <!-- Alt Widget Notu -->
-          <div id="widgetNoteA" class="mt-2 px-3 py-1.5 rounded-xl bg-rose-50/90 border border-rose-100 text-xs text-rose-700 font-medium text-center truncate">Henüz not eklenmedi ✨</div>
+          <!-- Çizim Alanı Yanı: Zoom, Kaydır ve Mercek Kontrolleri -->
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1 bg-slate-50 rounded-xl px-1.5 py-1 border border-slate-200/80">
+              <button id="zoomOutBtn" type="button" title="Uzaklaştır" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition active:scale-90 flex items-center justify-center">−</button>
+              <span id="zoomLabel" class="text-[11px] font-mono font-bold text-slate-800 w-9 text-center">1.0x</span>
+              <button id="zoomInBtn" type="button" title="Yakınlaştır" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition active:scale-90 flex items-center justify-center">+</button>
+              <button id="zoomResetBtn" type="button" class="hidden px-1.5 py-0.5 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-semibold border border-rose-200 hover:bg-rose-100 transition">Sıfırla</button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button id="panToggleBtn" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-xl text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition active:scale-95">
+                <span>✋</span> Kaydır
+              </button>
+              <button id="loupeToggleBtn" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-xl text-[11px] font-semibold bg-indigo-600 text-white border border-indigo-600 transition active:scale-95">
+                <span>🔎</span> Mercek Açık
+              </button>
+            </div>
+          </div>
+
+          <!-- Alt Widget Notu + Hızlı Kamera Butonu -->
+          <div class="mt-2 flex items-center gap-1.5">
+            <button type="button" data-camera-trigger title="Anlık fotoğraf çek ve ekle" class="shrink-0 w-8 h-8 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-600 border border-rose-200/80 flex items-center justify-center cursor-pointer transition active:scale-90">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
+              </svg>
+            </button>
+            <div id="widgetNoteA" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-rose-50/90 border border-rose-100 text-xs text-rose-700 font-medium text-center truncate">Henüz not eklenmedi ✨</div>
+          </div>
         </div>
       </section>
 
@@ -182,7 +208,7 @@
 
           <!-- Çizim Tuvali -->
           <div id="canvasWrapB" class="relative w-full aspect-square rounded-2xl border border-slate-200 overflow-hidden theme-dots transition-colors">
-            <canvas id="canvasB" class="w-full h-full block"></canvas>
+            <canvas id="canvasB" class="w-full h-full block origin-top-left"></canvas>
             <div id="hintB" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-slate-400 select-none transition-opacity duration-300">
               <span class="text-2xl mb-1">💌</span>
               <span class="text-xs font-medium">Buradan da çizip test edebilirsin</span>
@@ -190,8 +216,15 @@
             <div id="heartBadgeB" class="hidden pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-rose-500/90 text-white text-[10px] font-semibold shadow-sm whitespace-nowrap"></div>
           </div>
 
-          <!-- Alt Widget Notu -->
-          <div id="widgetNoteB" class="mt-2 px-3 py-1.5 rounded-xl bg-indigo-50/90 border border-indigo-100 text-xs text-indigo-700 font-medium text-center truncate">Henüz not eklenmedi ✨</div>
+          <!-- Alt Widget Notu + Hızlı Kamera Butonu -->
+          <div class="mt-2 flex items-center gap-1.5">
+            <button type="button" data-camera-trigger title="Anlık fotoğraf çek ve ekle" class="shrink-0 w-8 h-8 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-600 border border-indigo-200/80 flex items-center justify-center cursor-pointer transition active:scale-90">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
+              </svg>
+            </button>
+            <div id="widgetNoteB" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-indigo-50/90 border border-indigo-100 text-xs text-indigo-700 font-medium text-center truncate">Henüz not eklenmedi ✨</div>
+          </div>
         </div>
       </section>
     </div>
@@ -261,6 +294,8 @@
             <span id="opacityValueLabel" class="text-xs font-mono font-bold text-slate-700 w-10 text-right">%100</span>
           </div>
         </div>
+
+
       </div>
 
       <!-- SEKME 2: Çıkartmalar, Galeriden Fotoğraf Ekleme ve Kalp Gönderme -->
@@ -276,13 +311,11 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <label for="cameraInput" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer transition active:scale-95">
+          <button type="button" data-camera-trigger class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer transition active:scale-95">
             <span>📸</span> Kamera
-            <input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-only" />
-          </label>
+          </button>
           <label for="photoInput" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 cursor-pointer transition active:scale-95">
             <span>🖼️</span> Galeri
-            <input id="photoInput" type="file" accept="image/*" class="sr-only" />
           </label>
           <button id="removePhotoBtn" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 transition">Fotoğrafı Kaldır</button>
           <button id="sendHeartDockBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500 hover:bg-rose-600 text-white shadow-xs transition active:scale-95">
@@ -391,6 +424,13 @@
     </div>
   </div>
 
+  <!-- Çizim Merceği (Loupe) -->
+  <input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-only" />
+  <input id="photoInput" type="file" accept="image/*" class="sr-only" />
+  <div id="loupeContainer" class="hidden pointer-events-none fixed z-50 w-28 h-28 rounded-full border-[3px] border-rose-500 shadow-2xl overflow-hidden bg-white">
+    <canvas id="loupeCanvas" width="112" height="112" class="w-full h-full block"></canvas>
+  </div>
+
   <!-- Bildirim Toast -->
   <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-medium shadow-lg opacity-0 transition-opacity duration-200"></div>
 
@@ -482,6 +522,17 @@
     const moodBadgePartnerB = document.getElementById('moodBadgePartnerB');
     const photoInput = document.getElementById('photoInput');
     const cameraInput = document.getElementById('cameraInput');
+    const zoomOutBtn = document.getElementById('zoomOutBtn');
+    const zoomInBtn = document.getElementById('zoomInBtn');
+    const zoomResetBtn = document.getElementById('zoomResetBtn');
+    const zoomLabel = document.getElementById('zoomLabel');
+    const panToggleBtn = document.getElementById('panToggleBtn');
+    const loupeToggleBtn = document.getElementById('loupeToggleBtn');
+    const loupeContainer = document.getElementById('loupeContainer');
+    const loupeCanvas = document.getElementById('loupeCanvas');
+    const loupeCtx = loupeCanvas.getContext('2d');
+
+    const viewTransform = { zoom: 1, panX: 0, panY: 0, isPanMode: false, isLoupeOn: true };
     const removePhotoBtn = document.getElementById('removePhotoBtn');
     const sendHeartBtn = document.getElementById('sendHeartBtn');
     const sendHeartDockBtn = document.getElementById('sendHeartDockBtn');
@@ -653,6 +704,24 @@
       cameraInput.value = '';
     });
 
+    window.onNativeCameraPhoto = (dataUrl) => {
+      if (!dataUrl) return;
+      setBackgroundPhoto(dataUrl, () => {
+        pushCloudState();
+        showToast('📷 Fotoğraf tuvale eklendi ve gönderildi!');
+      });
+    };
+
+    document.querySelectorAll('[data-camera-trigger]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (window.AndroidBridge && window.AndroidBridge.openCamera) {
+          window.AndroidBridge.openCamera();
+        } else {
+          cameraInput.click();
+        }
+      });
+    });
+
     removePhotoBtn.addEventListener('click', () => {
       setBackgroundPhoto('');
       pushCloudState();
@@ -728,6 +797,17 @@
       return base + '/rooms/' + encodeURIComponent(syncState.roomCode) + '.json';
     }
 
+    function getCloudFieldEndpoint(field) {
+      const base = syncState.firebaseUrl.replace(/\/+$/, '');
+      return base + '/rooms/' + encodeURIComponent(syncState.roomCode) + '/' + field + '.json';
+    }
+
+    async function fetchCloudField(field) {
+      const res = await fetch(getCloudFieldEndpoint(field));
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }
+
     async function pushCloudState() {
       saveLocalState();
       if (!syncState.isCloudConnected) return;
@@ -768,22 +848,26 @@
       if (!syncState.isCloudConnected || syncState.isSyncing) return;
       syncState.isSyncing = true;
       try {
-        const res = await fetch(getCloudEndpoint());
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if (data && typeof data.updatedAt === 'number' && data.updatedAt > syncState.lastUpdatedAt) {
-          syncState.lastUpdatedAt = data.updatedAt;
+        // Önce sadece 13 byte'lık updatedAt değerini kontrol et (kota dostu)
+        const remoteUpdatedAt = await fetchCloudField('updatedAt');
+        if (typeof remoteUpdatedAt === 'number' && remoteUpdatedAt > syncState.lastUpdatedAt) {
+          syncState.lastUpdatedAt = remoteUpdatedAt;
           const otherRole = myRole === 'p1' ? 'p2' : 'p1';
-          if (typeof data['name_' + otherRole] === 'string' && data['name_' + otherRole].trim()) {
-            partnerNames[otherRole] = data['name_' + otherRole].trim();
+          const [pName, pMood, pHeartAt, pHeartName] = await Promise.all([
+            fetchCloudField('name_' + otherRole).catch(() => null),
+            fetchCloudField('mood_' + otherRole).catch(() => null),
+            fetchCloudField('heartAt_' + otherRole).catch(() => null),
+            fetchCloudField('heartName_' + otherRole).catch(() => null)
+          ]);
+          if (typeof pName === 'string' && pName.trim()) {
+            partnerNames[otherRole] = pName.trim();
           }
-          if (typeof data['mood_' + otherRole] === 'string' && data['mood_' + otherRole].trim()) {
-            moods[otherRole] = data['mood_' + otherRole].trim();
+          if (typeof pMood === 'string' && pMood.trim()) {
+            moods[otherRole] = pMood.trim();
           }
-          const partnerHeartAt = data['heartAt_' + otherRole];
-          if (typeof partnerHeartAt === 'number' && partnerHeartAt > lastHeartAt) {
-            lastHeartAt = partnerHeartAt;
-            lastHeartName = typeof data['heartName_' + otherRole] === 'string' ? data['heartName_' + otherRole] : (partnerNames[otherRole] || 'Sevgilin');
+          if (typeof pHeartAt === 'number' && pHeartAt > lastHeartAt) {
+            lastHeartAt = pHeartAt;
+            lastHeartName = typeof pHeartName === 'string' && pHeartName.trim() ? pHeartName : (partnerNames[otherRole] || 'Sevgilin');
             triggerHeartAnimation(lastHeartAt, lastHeartName);
           }
           renderMoods();
@@ -799,7 +883,9 @@
 
     function startCloudPolling() {
       if (syncState.pollTimer) clearInterval(syncState.pollTimer);
-      syncState.pollTimer = setInterval(pullCloudState, 1500);
+      syncState.pollTimer = setInterval(() => {
+        if (!document.hidden) pullCloudState();
+      }, 4000);
     }
 
     function stopCloudPolling() {
@@ -811,10 +897,11 @@
 
     // 2. Tuval Boyutlandırma ve Çizim
     function setupCanvasSize(canvas, ctx) {
-      const rect = canvas.getBoundingClientRect();
+      const w = canvas.clientWidth || canvas.parentElement.clientWidth || 300;
+      const h = canvas.clientHeight || canvas.parentElement.clientHeight || 300;
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      canvas.width = Math.max(1, Math.floor(w * dpr));
+      canvas.height = Math.max(1, Math.floor(h * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -825,8 +912,8 @@
         { canvas: canvasA, ctx: ctxA },
         { canvas: canvasB, ctx: ctxB }
       ].forEach(({ canvas, ctx }) => {
-        const w = canvas.getBoundingClientRect().width;
-        const h = canvas.getBoundingClientRect().height;
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
         ctx.save();
         ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
         ctx.globalAlpha = isEraser ? 1 : opacity;
@@ -846,8 +933,8 @@
         { canvas: canvasA, ctx: ctxA },
         { canvas: canvasB, ctx: ctxB }
       ].forEach(({ canvas, ctx }) => {
-        const w = canvas.getBoundingClientRect().width;
-        const h = canvas.getBoundingClientRect().height;
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
         const isEraser = Boolean(item.isEraser);
         const opacity = typeof item.opacity === 'number' ? item.opacity : 1;
         ctx.save();
@@ -876,14 +963,15 @@
         { canvas: canvasA, ctx: ctxA },
         { canvas: canvasB, ctx: ctxB }
       ].forEach(({ canvas, ctx }) => {
-        const rect = canvas.getBoundingClientRect();
-        const fontSize = Math.max(20, Math.round(rect.width * (item.scale || 0.11)));
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        const fontSize = Math.max(20, Math.round(w * (item.scale || 0.11)));
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
         ctx.font = fontSize + 'px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(item.emoji, item.x * rect.width, item.y * rect.height);
+        ctx.fillText(item.emoji, item.x * w, item.y * h);
         ctx.restore();
       });
     }
@@ -953,12 +1041,13 @@
         { canvas: canvasA, ctx: ctxA },
         { canvas: canvasB, ctx: ctxB }
       ].forEach(({ canvas, ctx }) => {
-        const rect = canvas.getBoundingClientRect();
-        ctx.clearRect(0, 0, rect.width, rect.height);
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
         if (bgPhotoImg) {
           ctx.save();
           ctx.globalCompositeOperation = 'source-over';
-          ctx.drawImage(bgPhotoImg, 0, 0, rect.width, rect.height);
+          ctx.drawImage(bgPhotoImg, 0, 0, w, h);
           ctx.restore();
         }
       });
@@ -1210,7 +1299,7 @@
             ectx.lineJoin = 'round';
             ectx.globalAlpha = typeof item.opacity === 'number' ? item.opacity : 1;
             ectx.strokeStyle = item.color;
-            ectx.lineWidth = item.width * (W / Math.max(1, canvasA.getBoundingClientRect().width));
+            ectx.lineWidth = item.width * (W / Math.max(1, canvasA.clientWidth));
             ectx.beginPath();
             if (item.points.length === 1) {
               const pt = item.points[0];
@@ -1300,9 +1389,106 @@
       `).join('');
     }
 
-    // 4. Çizim Olayları
+    function applyCanvasTransform() {
+      const w = canvasWrapA.clientWidth || 300;
+      const h = canvasWrapA.clientHeight || 300;
+      const maxPanX = 0;
+      const minPanX = Math.min(0, w - w * viewTransform.zoom);
+      const maxPanY = 0;
+      const minPanY = Math.min(0, h - h * viewTransform.zoom);
+      viewTransform.panX = Math.max(minPanX, Math.min(maxPanX, viewTransform.panX));
+      viewTransform.panY = Math.max(minPanY, Math.min(maxPanY, viewTransform.panY));
+      const tf = `translate(${viewTransform.panX}px, ${viewTransform.panY}px) scale(${viewTransform.zoom})`;
+      canvasA.style.transform = tf;
+      canvasB.style.transform = tf;
+      zoomLabel.textContent = viewTransform.zoom.toFixed(1) + 'x';
+      zoomResetBtn.classList.toggle('hidden', viewTransform.zoom <= 1.01);
+      panToggleBtn.className = viewTransform.isPanMode
+        ? 'inline-flex items-center gap-1 px-2 py-1 rounded-xl text-[11px] font-semibold bg-slate-900 text-white border border-slate-900 transition active:scale-95'
+        : 'inline-flex items-center gap-1 px-2 py-1 rounded-xl text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition active:scale-95';
+      loupeToggleBtn.className = viewTransform.isLoupeOn
+        ? 'inline-flex items-center gap-1 px-2 py-1 rounded-xl text-[11px] font-semibold bg-indigo-600 text-white border border-indigo-600 transition active:scale-95'
+        : 'inline-flex items-center gap-1 px-2 py-1 rounded-xl text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition active:scale-95';
+      loupeToggleBtn.innerHTML = viewTransform.isLoupeOn ? '<span>🔎</span> Mercek Açık' : '<span>🔎</span> Mercek Kapalı';
+    }
+
+    function setZoomLevel(nextZoom) {
+      const prevZoom = viewTransform.zoom;
+      const clamped = Math.min(3.5, Math.max(1, Number(nextZoom.toFixed(2))));
+      const w = canvasWrapA.clientWidth || 300;
+      const centerX = w / 2;
+      const ratio = clamped / prevZoom;
+      viewTransform.panX = centerX - (centerX - viewTransform.panX) * ratio;
+      viewTransform.panY = centerX - (centerX - viewTransform.panY) * ratio;
+      viewTransform.zoom = clamped;
+      if (clamped <= 1) {
+        viewTransform.panX = 0;
+        viewTransform.panY = 0;
+        viewTransform.isPanMode = false;
+      }
+      applyCanvasTransform();
+    }
+
+    function updateLoupe(sourceCanvas, clientX, clientY, pt) {
+      if (!viewTransform.isLoupeOn) {
+        loupeContainer.classList.add('hidden');
+        return;
+      }
+      loupeContainer.classList.remove('hidden');
+      const loupeSize = 112;
+      let left = clientX - loupeSize / 2;
+      let top = clientY - loupeSize - 34;
+      if (top < 12) top = clientY + 34;
+      left = Math.max(8, Math.min(window.innerWidth - loupeSize - 8, left));
+      loupeContainer.style.left = left + 'px';
+      loupeContainer.style.top = top + 'px';
+
+      const cfg = THEME_CONFIG[activeTheme] || THEME_CONFIG.dots;
+      loupeCtx.clearRect(0, 0, loupeSize, loupeSize);
+      loupeCtx.fillStyle = cfg.bg || '#ffffff';
+      loupeCtx.fillRect(0, 0, loupeSize, loupeSize);
+
+      const srcW = sourceCanvas.width;
+      const srcH = sourceCanvas.height;
+      const sampleSpan = Math.max(40, (srcW / viewTransform.zoom) * 0.24);
+      const sx = pt.x * srcW - sampleSpan / 2;
+      const sy = pt.y * srcH - sampleSpan / 2;
+      loupeCtx.drawImage(sourceCanvas, sx, sy, sampleSpan, sampleSpan, 0, 0, loupeSize, loupeSize);
+
+      // Merkez hedef noktası
+      loupeCtx.strokeStyle = 'rgba(244, 63, 94, 0.85)';
+      loupeCtx.lineWidth = 1.5;
+      loupeCtx.beginPath();
+      loupeCtx.arc(loupeSize / 2, loupeSize / 2, 4, 0, Math.PI * 2);
+      loupeCtx.stroke();
+    }
+
+    function hideLoupe() {
+      loupeContainer.classList.add('hidden');
+    }
+
+    zoomInBtn.addEventListener('click', () => setZoomLevel(viewTransform.zoom + 0.5));
+    zoomOutBtn.addEventListener('click', () => setZoomLevel(viewTransform.zoom - 0.5));
+    zoomResetBtn.addEventListener('click', () => setZoomLevel(1));
+    panToggleBtn.addEventListener('click', () => {
+      if (viewTransform.zoom <= 1) {
+        showToast('Önce tuvali yakınlaştır (+)');
+        return;
+      }
+      viewTransform.isPanMode = !viewTransform.isPanMode;
+      applyCanvasTransform();
+    });
+    loupeToggleBtn.addEventListener('click', () => {
+      viewTransform.isLoupeOn = !viewTransform.isLoupeOn;
+      applyCanvasTransform();
+    });
+
+    // 4. Çizim, Kaydırma ve Mercek Olayları
     function attachDrawingEvents(canvas, ownStatusEl, otherStatusEl, ownerName) {
       let isDrawing = false;
+      let isPanning = false;
+      let panStartX = 0;
+      let panStartY = 0;
       let currentStroke = null;
 
       function getNormalizedPoint(e) {
@@ -1315,6 +1501,13 @@
 
       canvas.addEventListener('pointerdown', (e) => {
         e.preventDefault();
+        if (viewTransform.isPanMode) {
+          canvas.setPointerCapture(e.pointerId);
+          isPanning = true;
+          panStartX = e.clientX - viewTransform.panX;
+          panStartY = e.clientY - viewTransform.panY;
+          return;
+        }
         const pt = getNormalizedPoint(e);
         if (toolState.activeSticker) {
           const stickerItem = {
@@ -1344,20 +1537,33 @@
         };
         strokes.push(currentStroke);
         drawSegmentOnBoth(pt, { x: pt.x + 0.0001, y: pt.y + 0.0001 }, currentStroke.color, currentStroke.width, currentStroke.isEraser, currentStroke.opacity);
+        updateLoupe(canvas, e.clientX, e.clientY, pt);
         updateUIState();
         ownStatusEl.textContent = toolState.isEraser ? 'Siliyor...' : 'Çiziyor...';
         otherStatusEl.textContent = ownerName + (toolState.isEraser ? ' siliyor...' : ' çiziyor...');
       });
 
       canvas.addEventListener('pointermove', (e) => {
+        if (isPanning) {
+          viewTransform.panX = e.clientX - panStartX;
+          viewTransform.panY = e.clientY - panStartY;
+          applyCanvasTransform();
+          return;
+        }
         if (!isDrawing || !currentStroke) return;
         const pt = getNormalizedPoint(e);
         const prev = currentStroke.points[currentStroke.points.length - 1];
         currentStroke.points.push(pt);
         drawSegmentOnBoth(prev, pt, currentStroke.color, currentStroke.width, currentStroke.isEraser, currentStroke.opacity);
+        updateLoupe(canvas, e.clientX, e.clientY, pt);
       });
 
       function stopDrawing() {
+        hideLoupe();
+        if (isPanning) {
+          isPanning = false;
+          return;
+        }
         if (!isDrawing) return;
         const needsSmoothRedraw = currentStroke && currentStroke.opacity < 1;
         isDrawing = false;
@@ -1654,7 +1860,7 @@
       connectCloudBtn.disabled = true;
       connectCloudBtn.textContent = 'Bağlanıyor...';
       try {
-        const testRes = await fetch(url + '/rooms/' + encodeURIComponent(syncState.roomCode) + '.json');
+        const testRes = await fetch(url + '/rooms/' + encodeURIComponent(syncState.roomCode) + '/updatedAt.json');
         if (!testRes.ok) throw new Error('HTTP ' + testRes.status);
         syncState.firebaseUrl = url;
         syncState.isCloudConnected = true;

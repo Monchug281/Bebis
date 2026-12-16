@@ -26,6 +26,8 @@ class WidgetSyncService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        val prefs = getSharedPreferences(DrawingWidgetProvider.PREFS_NAME, Context.MODE_PRIVATE)
+        lastSeenUpdatedAt = prefs.getLong(DrawingWidgetProvider.KEY_LAST_FETCHED_AT, 0L)
         startAsForeground()
     }
 
@@ -87,7 +89,7 @@ class WidgetSyncService : Service() {
         if (task != null && !task!!.isCancelled) return
         task = scheduler.scheduleWithFixedDelay({
             checkForUpdates()
-        }, 2, 15, TimeUnit.SECONDS)
+        }, 3, 20, TimeUnit.SECONDS)
     }
 
     private fun checkForUpdates() {
