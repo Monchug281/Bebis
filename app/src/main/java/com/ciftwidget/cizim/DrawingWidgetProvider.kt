@@ -391,7 +391,7 @@ class DrawingWidgetProvider : AppWidgetProvider() {
 
                         // 2. Sadece partnerin görseli gerçekten değiştiyse previewBy_ alanını indir (anı listesini ve kendi görselini hiç indirme!)
                         val lastPreviewAt = prefs.getLong(KEY_LAST_PREVIEW_AT, 0L)
-                        if ((updatedByPartner > lastPreviewAt || !cacheFile.exists()) && updatedByPartner >= 0L) {
+                        if ((updatedByPartner > lastPreviewAt || !cacheFile.exists()) && updatedByPartner > 0L) {
                             val cleanBase64 = (fetchJsonScalar("$roomBase/previewBy_$partnerRole.json", 9000) as? String)?.trim() ?: ""
                             if (cleanBase64.isNotBlank() && cleanBase64 != "null") {
                                 val bytes = Base64.decode(cleanBase64, Base64.DEFAULT)

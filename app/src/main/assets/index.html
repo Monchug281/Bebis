@@ -68,6 +68,76 @@
       animation: floatHeart 1.35s ease-out forwards;
       z-index: 20;
     }
+    body.dark-mode {
+      background: linear-gradient(135deg, #090d16 0%, #111827 55%, #17153b 100%) !important;
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode header {
+      background-color: rgba(15, 23, 42, 0.88) !important;
+      border-color: rgba(51, 65, 85, 0.7) !important;
+    }
+    body.dark-mode header h1 {
+      color: #f8fafc !important;
+    }
+    body.dark-mode .surface-card {
+      background-color: rgba(30, 41, 59, 0.96) !important;
+      border-color: rgba(51, 65, 85, 0.85) !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode .surface-inner {
+      background-color: #1e293b !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode .surface-sub {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+      color: #cbd5e1 !important;
+    }
+    body.dark-mode .dock-tab:not(.bg-slate-900) {
+      color: #cbd5e1 !important;
+    }
+    body.dark-mode .dock-tab:not(.bg-slate-900):hover {
+      background-color: #334155 !important;
+    }
+    body.dark-mode #zoomOutBtn,
+    body.dark-mode #zoomInBtn,
+    body.dark-mode #eraserBtn:not(.bg-slate-900),
+    body.dark-mode #undoBtn,
+    body.dark-mode #panToggleBtn:not(.bg-slate-900),
+    body.dark-mode #loupeToggleBtn:not(.bg-indigo-600),
+    body.dark-mode #downloadBtn,
+    body.dark-mode #clearBtn,
+    body.dark-mode #darkModeBtn,
+    body.dark-mode .size-btn:not(.bg-slate-900),
+    body.dark-mode .mood-btn:not(.bg-rose-500),
+    body.dark-mode .sticker-btn:not(.bg-rose-500) {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode #zoomLabel,
+    body.dark-mode #strokeCount,
+    body.dark-mode #sizeValueLabel,
+    body.dark-mode #opacityValueLabel,
+    body.dark-mode #customColorHex {
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode input[type="text"],
+    body.dark-mode input[type="url"] {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+      color: #f8fafc !important;
+    }
+    body.dark-mode #firebaseModal > div,
+    body.dark-mode #nameEditModal > div {
+      background-color: #1e293b !important;
+      color: #f1f5f9 !important;
+      border: 1px solid #334155;
+    }
+    body.dark-mode #firebaseModal h2,
+    body.dark-mode #nameEditModal h2 {
+      color: #f8fafc !important;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-rose-100/70 via-amber-50/40 to-indigo-100/70 text-slate-800 flex flex-col">
@@ -112,6 +182,7 @@
           <span>Oda & Bulut</span>
         </button>
 
+        <button id="darkModeBtn" type="button" title="Gece / Gündüz Modu" class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition active:scale-95">🌙</button>
         <button id="downloadBtn" type="button" title="PNG olarak kaydet" class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 transition active:scale-95">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
@@ -141,7 +212,7 @@
           <span id="statusA" class="text-[11px] text-slate-400">Çizime hazır</span>
         </div>
 
-        <div class="bg-white rounded-[1.4rem] p-2.5 shadow-inner relative">
+        <div class="surface-inner bg-white rounded-[1.4rem] p-2.5 shadow-inner relative">
           <!-- Duygu Durumu & Kalp Bildirim Satırı -->
           <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
             <span id="moodBadgeMeA" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/80">Sen: 🥰 Aşık</span>
@@ -160,7 +231,7 @@
 
           <!-- Çizim Alanı Yanı: Zoom, Kaydır ve Mercek Kontrolleri -->
           <div class="mt-2 flex flex-wrap items-center justify-between gap-1.5">
-            <div class="flex items-center gap-1 bg-slate-50 rounded-xl px-1.5 py-1 border border-slate-200/80">
+            <div class="surface-sub flex items-center gap-1 bg-slate-50 rounded-xl px-1.5 py-1 border border-slate-200/80">
               <button id="zoomOutBtn" type="button" title="Uzaklaştır" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition active:scale-90 flex items-center justify-center">−</button>
               <span id="zoomLabel" class="text-[11px] font-mono font-bold text-slate-800 w-9 text-center">1.0x</span>
               <button id="zoomInBtn" type="button" title="Yakınlaştır" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition active:scale-90 flex items-center justify-center">+</button>
@@ -199,7 +270,7 @@
           <span id="statusB" class="text-[11px] text-slate-400">Çizime hazır</span>
         </div>
 
-        <div class="bg-white rounded-[1.4rem] p-2.5 shadow-inner relative">
+        <div class="surface-inner bg-white rounded-[1.4rem] p-2.5 shadow-inner relative">
           <!-- Duygu Durumu Satırı -->
           <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
             <span id="moodBadgePartnerB" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/80">Sen: 🥺 Özledim</span>
@@ -230,25 +301,27 @@
     </div>
 
     <!-- Tek ve Düzenli Sekmeli Kontrol Paneli (Dock) -->
-    <section class="w-full bg-white/95 backdrop-blur-md border border-white rounded-3xl shadow-lg p-3.5">
-      <!-- Sekme Başlıkları -->
-      <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100 overflow-x-auto">
-        <div class="flex items-center gap-1.5" role="tablist">
-          <button type="button" data-tab="brush" class="dock-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition whitespace-nowrap">🎨 Fırça</button>
-          <button type="button" data-tab="media" class="dock-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">✨ Çıkartma & Foto</button>
-          <button type="button" data-tab="mood" class="dock-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">🥰 Mod & Not</button>
-          <button type="button" data-tab="memories" class="dock-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">🖼 Tema & Anılar <span id="memoryCount" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-800">0</span></button>
+    <section class="surface-card w-full bg-white/95 backdrop-blur-md border border-white rounded-3xl shadow-lg p-3.5">
+      <!-- Sekme Başlıkları (Mobil ekranda taşma olmadan 4 sekme birden görünür) -->
+      <div class="flex flex-col gap-2 pb-3 mb-3 border-b border-slate-100">
+        <div class="grid grid-cols-4 gap-1 sm:flex sm:flex-wrap sm:items-center sm:gap-1.5" role="tablist">
+          <button type="button" data-tab="brush" class="dock-tab px-1.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-slate-900 text-white transition text-center truncate">🎨 Fırça</button>
+          <button type="button" data-tab="media" class="dock-tab px-1.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold text-slate-600 hover:bg-slate-100 transition text-center truncate">✨ Çıkartma</button>
+          <button type="button" data-tab="mood" class="dock-tab px-1.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold text-slate-600 hover:bg-slate-100 transition text-center truncate">🥰 Mod & Not</button>
+          <button type="button" data-tab="memories" class="dock-tab px-1.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold text-slate-600 hover:bg-slate-100 transition text-center truncate">🖼 Anılar <span id="memoryCount" class="ml-0.5 px-1 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-800">0</span></button>
         </div>
 
-        <!-- Her Sekmede Erişilebilir Geri Al & Çizgi Sayısı -->
-        <div class="flex items-center gap-2 shrink-0">
-          <span class="hidden sm:inline text-[11px] text-slate-400">Hamle: <strong id="strokeCount" class="text-slate-700">0</strong></span>
-          <button id="eraserBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition active:scale-95">
-            <span>🧹</span> Silgi
-          </button>
-          <button id="undoBtn" type="button" disabled class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition active:scale-95">
-            <span>↩</span> Geri Al
-          </button>
+        <!-- Her Sekmede Erişilebilir Silgi, Geri Al & Hamle Sayısı -->
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-400">Hamle: <strong id="strokeCount" class="text-slate-700">0</strong></span>
+          <div class="flex items-center gap-1.5">
+            <button id="eraserBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition active:scale-95">
+              <span>🧹</span> Silgi
+            </button>
+            <button id="undoBtn" type="button" disabled class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition active:scale-95">
+              <span>↩</span> Geri Al
+            </button>
+          </div>
         </div>
       </div>
 
@@ -283,12 +356,12 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <div class="flex items-center gap-2.5 bg-slate-50/90 rounded-xl px-3 py-2 border border-slate-100">
+          <div class="surface-sub flex items-center gap-2.5 bg-slate-50/90 rounded-xl px-3 py-2 border border-slate-100">
             <label for="sizeSlider" class="text-xs font-medium text-slate-500 whitespace-nowrap">Kalınlık</label>
             <input id="sizeSlider" type="range" min="1" max="32" step="1" value="5" class="w-full accent-rose-500 cursor-pointer" />
             <span id="sizeValueLabel" class="text-xs font-mono font-bold text-slate-700 w-9 text-right">5px</span>
           </div>
-          <div class="flex items-center gap-2.5 bg-slate-50/90 rounded-xl px-3 py-2 border border-slate-100">
+          <div class="surface-sub flex items-center gap-2.5 bg-slate-50/90 rounded-xl px-3 py-2 border border-slate-100">
             <label for="opacitySlider" class="text-xs font-medium text-slate-500 whitespace-nowrap">Opaklık</label>
             <input id="opacitySlider" type="range" min="15" max="100" step="5" value="100" class="w-full accent-indigo-500 cursor-pointer" />
             <span id="opacityValueLabel" class="text-xs font-mono font-bold text-slate-700 w-10 text-right">%100</span>
@@ -706,10 +779,24 @@
 
     window.onNativeCameraPhoto = (dataUrl) => {
       if (!dataUrl) return;
-      setBackgroundPhoto(dataUrl, () => {
-        pushCloudState();
-        showToast('📷 Fotoğraf tuvale eklendi ve gönderildi!');
-      });
+      const img = new Image();
+      img.onload = () => {
+        const size = 720;
+        const tmp = document.createElement('canvas');
+        tmp.width = size;
+        tmp.height = size;
+        const tctx = tmp.getContext('2d');
+        const scale = Math.max(size / img.width, size / img.height);
+        const sw = img.width * scale;
+        const sh = img.height * scale;
+        tctx.drawImage(img, (size - sw) / 2, (size - sh) / 2, sw, sh);
+        const cropped = tmp.toDataURL('image/jpeg', 0.82);
+        setBackgroundPhoto(cropped, () => {
+          pushCloudState();
+          showToast('📷 Fotoğraf tuvale eklendi ve gönderildi!');
+        });
+      };
+      img.src = dataUrl;
     };
 
     document.querySelectorAll('[data-camera-trigger]').forEach((btn) => {
@@ -1047,7 +1134,10 @@
         if (bgPhotoImg) {
           ctx.save();
           ctx.globalCompositeOperation = 'source-over';
-          ctx.drawImage(bgPhotoImg, 0, 0, w, h);
+          const scale = Math.max(w / bgPhotoImg.width, h / bgPhotoImg.height);
+          const dw = bgPhotoImg.width * scale;
+          const dh = bgPhotoImg.height * scale;
+          ctx.drawImage(bgPhotoImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
           ctx.restore();
         }
       });
@@ -1945,6 +2035,26 @@
       setupCanvasSize(canvasB, ctxB);
       redrawAll();
     });
+
+    const darkModeBtn = document.getElementById('darkModeBtn');
+    function applyDarkMode(isDark) {
+      document.body.classList.toggle('dark-mode', isDark);
+      if (darkModeBtn) {
+        darkModeBtn.textContent = isDark ? '☀️' : '🌙';
+        darkModeBtn.title = isDark ? 'Gündüz Moduna Geç' : 'Gece Moduna Geç';
+      }
+      try {
+        localStorage.setItem('couple_widget_dark_mode', isDark ? '1' : '0');
+      } catch (e) {}
+    }
+    if (darkModeBtn) {
+      darkModeBtn.addEventListener('click', () => {
+        applyDarkMode(!document.body.classList.contains('dark-mode'));
+      });
+    }
+    try {
+      applyDarkMode(localStorage.getItem('couple_widget_dark_mode') === '1');
+    } catch (e) {}
 
     init();
   </script>
