@@ -4,6 +4,9 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -16,16 +19,19 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.exifinterface.media.ExifInterface
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import java.io.File
+import java.io.FileOutputStream
 import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingCameraFilePath: String? = null
     private var pendingCameraUri: Uri? = null
 
     private val notificationPermissionLauncher = registerForActivityResult(
@@ -48,21 +54,75 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.TakePicture()
     ) { success: Boolean ->
         val callback = filePathCallback
-        val uri = pendingCameraUri
+        val rawPath = pendingCameraFilePath
+        val rawUri = pendingCameraUri
         filePathCallback = null
+        pendingCameraFilePath = null
         pendingCameraUri = null
-        if (success && uri != null) {
-            callback?.onReceiveValue(arrayOf(uri))
+
+        if (success && rawPath != null && File(rawPath).exists()) {
+            // Yüksek çözünürlüklü kamera fotoğrafını WebView'in çökmemesi için 1080px'e küçültüp döndür
+            val optimizedUri = downscaleCameraPhoto(rawPath) ?: rawUri
+            if (optimizedUri != null) {
+                callback?.onReceiveValue(arrayOf(optimizedUri))
+            } else {
+                callback?.onReceiveValue(null)
+            }
         } else {
             callback?.onReceiveValue(null)
+        }
+    }
+
+    private fun downscaleCameraPhoto(path: String): Uri? {
+        return try {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(path, bounds)
+            val maxDim = 1080
+            var sampleSize = 1
+            while ((bounds.outWidth / sampleSize) > maxDim * 2 || (bounds.outHeight / sampleSize) > maxDim * 2) {
+                sampleSize *= 2
+            }
+            val opts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+            val decoded = BitmapFactory.decodeFile(path, opts) ?: return null
+
+            val exif = ExifInterface(path)
+            val orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+            val degrees = when (orientation) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
+            }
+
+            val finalBitmap = if (degrees != 0f) {
+                val matrix = Matrix().apply { postRotate(degrees) }
+                Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true).also {
+                    if (it != decoded) decoded.recycle()
+                }
+            } else {
+                decoded
+            }
+
+            val outFile = File(cacheDir, "cam_opt_${System.currentTimeMillis()}.jpg")
+            FileOutputStream(outFile).use { fos ->
+                finalBitmap.compress(Bitmap.CompressFormat.JPEG, 86, fos)
+            }
+            finalBitmap.recycle()
+            FileProvider.getUriForFile(this, "${packageName}.fileprovider", outFile)
+        } catch (_: Exception) {
+            null
         }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState != null) {
+            pendingCameraFilePath = savedInstanceState.getString("pending_cam_path")
+        }
 
         requestNotificationPermissionIfNeeded()
+        WidgetSyncService.startIfConfigured(this)
 
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -85,6 +145,7 @@ class MainActivity : AppCompatActivity() {
                             "${packageName}.fileprovider",
                             photoFile
                         )
+                        pendingCameraFilePath = photoFile.absolutePath
                         pendingCameraUri = uri
                         cameraCaptureLauncher.launch(uri)
                     } else {
@@ -99,6 +160,13 @@ class MainActivity : AppCompatActivity() {
         setContentView(webView)
 
         scheduleWidgetSync()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (pendingCameraFilePath != null) {
+            outState.putString("pending_cam_path", pendingCameraFilePath)
+        }
     }
 
     private fun requestNotificationPermissionIfNeeded() {
@@ -137,6 +205,7 @@ class MainActivity : AppCompatActivity() {
                 .putString(DrawingWidgetProvider.KEY_ROOM_CODE, roomCode.trim())
                 .putString(DrawingWidgetProvider.KEY_MY_ROLE, cleanRole)
                 .apply()
+            WidgetSyncService.startIfConfigured(context)
             DrawingWidgetProvider.refreshAllWidgets(context)
         }
 

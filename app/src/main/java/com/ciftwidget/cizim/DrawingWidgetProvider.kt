@@ -91,7 +91,11 @@ class DrawingWidgetProvider : AppWidgetProvider() {
             try {
                 val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
                 val triggerAt = System.currentTimeMillis() + AUTO_REFRESH_INTERVAL_MS
-                alarmManager.set(AlarmManager.RTC, triggerAt, getAutoRefreshPendingIntent(context))
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, getAutoRefreshPendingIntent(context))
+                } else {
+                    alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAt, getAutoRefreshPendingIntent(context))
+                }
             } catch (_: Exception) {
             }
         }
